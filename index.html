@@ -4,13 +4,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>PixelMatrix Studio — iDotMatrix LED Editor</title>
-<meta name="theme-color" content="#09090d">
+<meta name="description" content="Kontrol dan Editor Animasi Panel LED iDotMatrix 16x16">
+<meta property="og:title" content="PixelMatrix Studio">
+<meta property="og:description" content="Kontrol dan Editor Animasi Panel LED iDotMatrix 16x16">
+<meta name="theme-color" content="#0B0B12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0c0e'/%3E%3Crect x='4' y='4' width='5' height='5' rx='1' fill='%23EA4335'/%3E%3Crect x='10' y='4' width='5' height='5' rx='1' fill='%23EA4335'/%3E%3Crect x='17' y='4' width='5' height='5' rx='1' fill='%2334A853'/%3E%3Crect x='23' y='4' width='5' height='5' rx='1' fill='%2334A853'/%3E%3Crect x='4' y='10' width='5' height='5' rx='1' fill='%23EA4335'/%3E%3Crect x='23' y='10' width='5' height='5' rx='1' fill='%2334A853'/%3E%3Crect x='4' y='17' width='5' height='5' rx='1' fill='%234285F4'/%3E%3Crect x='23' y='17' width='5' height='5' rx='1' fill='%23FBBC05'/%3E%3Crect x='4' y='23' width='5' height='5' rx='1' fill='%234285F4'/%3E%3Crect x='10' y='23' width='5' height='5' rx='1' fill='%234285F4'/%3E%3Crect x='17' y='23' width='5' height='5' rx='1' fill='%23FBBC05'/%3E%3Crect x='23' y='23' width='5' height='5' rx='1' fill='%23FBBC05'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("pixelmatrix_theme");
+      var theme = saved === "light" ? "light" : "dark";
+      document.documentElement.dataset.theme = theme;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", theme === "light" ? "#F4F2FC" : "#0B0B12");
+    } catch (e) {
+      document.documentElement.dataset.theme = "dark";
+    }
+  })();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <link rel="stylesheet" href="styles.css">
@@ -19,256 +38,279 @@
 
 <!-- HOME / DASHBOARD VIEW -->
 <div id="homeView">
-  <div class="home-header">
-    <div class="brand">
-      <div class="brand-logo" aria-hidden="true">
-        <span style="background:#EA4335"></span><span style="background:#EA4335"></span><span style="background:#34A853"></span><span style="background:#34A853"></span>
-        <span style="background:#EA4335"></span><span style="background:#000"></span><span style="background:#000"></span><span style="background:#34A853"></span>
-        <span style="background:#4285F4"></span><span style="background:#000"></span><span style="background:#000"></span><span style="background:#FBBC05"></span>
-        <span style="background:#4285F4"></span><span style="background:#4285F4"></span><span style="background:#FBBC05"></span><span style="background:#FBBC05"></span>
-      </div>
-      <div>
-        <h1>PixelMatrix Studio</h1>
-        <div class="sub">Kontrol Panel LED iDotMatrix</div>
-      </div>
-    </div>
-    <div class="home-banner-art" id="homeBannerArt" aria-hidden="true" style="margin:0 auto"></div>
-    <div class="row">
-      <span class="pill"><span class="dot" id="homeBtDot"></span> <span id="homeBtText">Belum Terhubung</span></span>
-      <button id="btnOpenEditor" class="sm primary">Buka Editor</button>
-    </div>
-  </div>
-
-  <div class="home-body">
-  <div style="display:flex;flex-direction:column;gap:16px">
-  <div class="home-card">
-    <div class="section-title">Kontrol Perangkat</div>
-    <div class="row">
-      <button id="btnHomeConnect" class="sm primary" style="flex:1">Hubungkan IDM-*</button>
-      <button id="btnHomeDisconnect" class="sm danger">Putus</button>
-    </div>
-    <div class="home-power-row">
-      <button id="btnHomeOn" class="success">ON</button>
-      <button id="btnHomeOff" class="danger">OFF</button>
-    </div>
-    <div class="field">
-      <div class="row-between">
-        <span style="font-size:12px;color:var(--muted)">Kecerahan</span>
-        <span id="homeBrightVal" style="font-size:12px;font-family:ui-monospace,monospace;color:#fff">75%</span>
-      </div>
-      <div class="row">
-        <input type="range" id="homeBright" min="5" max="100" value="75" style="flex:1">
-      </div>
-    </div>
-  </div>
-
-  <div class="home-card home-menu-card">
-    <div class="section-title">Menu Fitur</div>
-    <div class="home-menu-grid" id="homeMenuGrid">
-      <button class="home-menu-tile" data-hpanel="img">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-        <span>Graffiti</span>
-      </button>
-      <button class="home-menu-tile active" data-hpanel="anim">
-        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
-        <span>Animasi</span>
-      </button>
-      <button class="home-menu-tile" data-hpanel="text">
-        <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
-        <span>Teks</span>
-      </button>
-      <button class="home-menu-tile" data-hpanel="alarm">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/></svg>
-        <span>Alarm</span>
-      </button>
-      <button class="home-menu-tile" data-hpanel="schedule">
-        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-        <span>Jadwal</span>
-      </button>
-      <button class="home-menu-tile" data-hpanel="stopwatch">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4"/><path d="M9 2h6"/></svg>
-        <span>Stopwatch</span>
-      </button>
-      <button class="home-menu-tile" data-hpanel="countdown">
-        <svg viewBox="0 0 24 24"><path d="M5 2h14"/><path d="M5 22h14"/><path d="M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/></svg>
-        <span>Countdown</span>
-      </button>
-      <button class="home-menu-tile" data-hpanel="score">
-        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14"/></svg>
-        <span>Scoreboard</span>
-      </button>
-      <button class="home-menu-tile" data-hpanel="preset">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        <span>Preset</span>
-      </button>
-    </div>
-  </div>
-  </div>
-
-  <div class="home-card">
-    <button id="btnHomeMobileBack" class="sm">&larr; Kembali ke Beranda</button>
-    <!-- Panel: Animasi / Gambar / Preset -->
-    <div id="hp-library" class="home-subpanel active">
-      <div class="section-title">
-        <div class="row" style="gap:8px;min-width:0">
-          <span id="homeLibTitle" style="color:#fff;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0">Animasi</span>
-          <span id="homeLibSelectedName" style="color:var(--muted);font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+  <header class="home-header">
+    <div class="home-header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span style="background:#FF6B6B"></span><span style="background:#FFB785"></span><span style="background:#22D3EE"></span><span style="background:#10B981"></span>
+          <span style="background:#6D5DF6"></span><span style="background:#1C1C2B"></span><span style="background:#1C1C2B"></span><span style="background:#FFB785"></span>
+          <span style="background:#22D3EE"></span><span style="background:#1C1C2B"></span><span style="background:#1C1C2B"></span><span style="background:#C6C0FF"></span>
+          <span style="background:#10B981"></span><span style="background:#6D5DF6"></span><span style="background:#FF6B6B"></span><span style="background:#22D3EE"></span>
         </div>
-        <div class="row" style="gap:6px">
-          <button id="btnLibEdit" class="sm" disabled>Edit</button>
-          <button id="btnLibDelete" class="sm danger" disabled>Hapus</button>
+        <div>
+          <h1>PixelMatrix Studio</h1>
+          <div class="sub">Kontrol Panel LED iDotMatrix</div>
         </div>
       </div>
-      <div id="homePresetGrid" class="preset-grid">
-        <div style="font-size:13px;color:var(--muted)">Memuat daftar preset...</div>
+
+      <div class="banner-well" aria-hidden="true">
+        <div class="home-banner-art" id="homeBannerArt"></div>
+      </div>
+
+      <div class="header-right">
+        <span class="pill bt-pill"><span class="dot" id="homeBtDot"></span> <span id="homeBtText">Belum Terhubung</span></span>
+        <button type="button" id="btnThemeToggleHome" class="icon-toggle-btn" title="Ganti ke Light Mode" aria-label="Ganti tema">
+          <svg class="ico ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="ico ico-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button id="btnOpenEditor" class="primary">Buka Editor</button>
       </div>
     </div>
+  </header>
 
-    <!-- Panel: Teks -->
-    <div id="hp-text" class="home-subpanel">
-      <div class="section-title">Teks Berjalan</div>
-      <div class="field">
-        <label>Teks (Font Piksel 4x5)</label>
-        <input type="text" id="homeTextInput" value="HELLO" maxlength="24" style="font-size:14px;padding:10px">
-      </div>
-      <div class="row">
-        <select id="homeTextMode" style="flex:1;padding:9px">
-          <option value="scroll">Scroll Kanan -> Kiri</option>
-          <option value="center">Tengah (Hold)</option>
-        </select>
-        <input type="color" id="homeTextColor" value="#38bdf8" style="width:46px;height:38px">
-      </div>
-      <div class="row">
-        <button id="btnHomeTextRun" class="primary" style="flex:1">Buat & Kirim ke LED</button>
-        <button id="btnHomeTextEdit">Buka di Editor</button>
-      </div>
-    </div>
-
-    <!-- Panel: Jam & Alarm -->
-    <div id="hp-alarm" class="home-subpanel">
-      <div class="section-title">Jam & Alarm</div>
-      <div class="big-display" id="homeClockDisplay">00:00:00</div>
-      <div class="row">
-        <button id="btnSendClockNow" class="primary" style="flex:1">Kirim Jam ke LED</button>
-      </div>
-      <div class="row">
-        <input type="time" id="homeAlarmTime" value="07:00" style="padding:9px;font-size:14px">
-        <input type="text" id="homeAlarmLabel" placeholder="Label alarm (opsional)" style="flex:1;padding:9px">
-        <select id="homeAlarmMedia" style="padding:9px;max-width:220px" title="Tampilan LED saat alarm berbunyi">
-          <option value="default">Default (Teks ALARM)</option>
-        </select>
-        <input type="number" id="homeAlarmDur" value="30" min="5" max="600" style="width:76px;padding:9px" title="Durasi tampil (detik)">
-        <span style="font-size:12px;color:var(--muted)">detik</span>
-        <button id="btnHomeAlarmSave" class="primary">Tambah Alarm</button>
-      </div>
-      <div id="homeAlarmList" class="sched-list"></div>
-    </div>
-
-    <!-- Panel: Jadwal -->
-    <div id="hp-schedule" class="home-subpanel">
-      <div class="section-title">Jadwal ON / OFF</div>
-      <div class="row">
-        <input type="time" id="schedTime" value="18:00" style="padding:8px">
-        <select id="schedAction" style="padding:8px">
-          <option value="on">Nyalakan (ON)</option>
-          <option value="off">Matikan (OFF)</option>
-        </select>
-        <input type="text" id="schedLabel" placeholder="Catatan singkat" style="flex:1;padding:8px">
-        <button id="btnSchedAdd" class="primary">Tambah</button>
-      </div>
-      <div id="schedList" class="sched-list"></div>
-    </div>
-
-    <!-- Panel: Stopwatch -->
-    <div id="hp-stopwatch" class="home-subpanel">
-      <div class="section-title">Stopwatch</div>
-      <div class="big-display" id="swDisplay">00:00.0</div>
-      <div class="row">
-        <button id="btnSwStart" class="primary" style="flex:1">Mulai</button>
-        <button id="btnSwReset" class="danger">Reset</button>
-      </div>
-    </div>
-
-    <!-- Panel: Countdown -->
-    <div id="hp-countdown" class="home-subpanel">
-      <div class="section-title">Countdown</div>
-      <div class="big-display" id="cdDisplay">05:00</div>
-      <div class="row">
-        <label style="font-size:12px;color:var(--muted)">Menit</label>
-        <input type="number" id="cdMin" value="5" min="0" max="99" style="width:72px">
-        <label style="font-size:12px;color:var(--muted)">Detik</label>
-        <input type="number" id="cdSec" value="0" min="0" max="59" style="width:72px">
-        <button id="btnCdSet" class="sm">Set</button>
-      </div>
-      <div class="row">
-        <button id="btnCdStart" class="primary" style="flex:1">Mulai</button>
-        <button id="btnCdReset" class="danger">Reset</button>
-      </div>
-    </div>
-
-    <!-- Panel: Scoreboard -->
-    <div id="hp-score" class="home-subpanel">
-      <div class="section-title">Scoreboard</div>
-      <div class="score-grid">
-        <div class="score-box">
-          <div style="font-size:12px;color:#38bdf8;font-weight:600">TIM A</div>
-          <div class="score-val" id="scoreA" style="color:#38bdf8">000</div>
+  <main class="home-body">
+    <div class="home-deck">
+      <section class="home-card">
+        <div class="section-title">
+          <span>Kontrol Perangkat</span>
+          <span class="mono-cyan">BLE 5.0</span>
+        </div>
+        <div class="connect-row">
+          <button id="btnHomeConnect" class="primary" style="flex:1">Hubungkan IDM-*</button>
+          <button id="btnHomeDisconnect" class="danger">Putus</button>
+        </div>
+        <div class="home-power-row">
+          <button id="btnHomeOn" class="success"><span class="btn-dot on"></span><span>ON</span></button>
+          <button id="btnHomeOff" class="danger"><span class="btn-dot off"></span><span>OFF</span></button>
+        </div>
+        <div class="field">
+          <div class="row-between">
+            <span class="label-secondary">Kecerahan</span>
+            <span id="homeBrightVal" class="mono-cyan">75%</span>
+          </div>
           <div class="row">
-            <button id="btnScoreAMinus" class="sm">-</button>
-            <button id="btnScoreAPlus" class="primary">+1</button>
+            <input type="range" id="homeBright" min="5" max="100" value="75" style="flex:1">
           </div>
         </div>
-        <div style="font-size:28px;font-weight:700;color:var(--muted)">:</div>
-        <div class="score-box">
-          <div style="font-size:12px;color:#f87171;font-weight:600">TIM B</div>
-          <div class="score-val" id="scoreB" style="color:#f87171">000</div>
-          <div class="row">
-            <button id="btnScoreBMinus" class="sm">-</button>
-            <button id="btnScoreBPlus" class="primary">+1</button>
+      </section>
+
+      <section class="home-card home-menu-card">
+        <div class="section-title">
+          <span>Menu Fitur</span>
+          <span class="mono-muted">9 MODE</span>
+        </div>
+        <div class="home-menu-grid" id="homeMenuGrid">
+          <button class="home-menu-tile" data-hpanel="img">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Graffiti</span>
+          </button>
+          <button class="home-menu-tile active" data-hpanel="anim">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+            <span>Animasi</span>
+          </button>
+          <button class="home-menu-tile" data-hpanel="text">
+            <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+            <span>Teks</span>
+          </button>
+          <button class="home-menu-tile" data-hpanel="alarm">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3L2 6"/><path d="M22 6l-3-3"/></svg>
+            <span>Alarm</span>
+          </button>
+          <button class="home-menu-tile" data-hpanel="schedule">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            <span>Jadwal</span>
+          </button>
+          <button class="home-menu-tile" data-hpanel="stopwatch">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4"/><path d="M9 2h6"/></svg>
+            <span>Stopwatch</span>
+          </button>
+          <button class="home-menu-tile" data-hpanel="countdown">
+            <svg viewBox="0 0 24 24"><path d="M5 2h14"/><path d="M5 22h14"/><path d="M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22"/><path d="M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/></svg>
+            <span>Countdown</span>
+          </button>
+          <button class="home-menu-tile" data-hpanel="score">
+            <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14"/></svg>
+            <span>Scoreboard</span>
+          </button>
+          <button class="home-menu-tile" data-hpanel="preset">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Preset</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <section class="home-card home-stage">
+      <button id="btnHomeMobileBack" class="sm">&larr; Kembali ke Beranda</button>
+      <!-- Panel: Animasi / Gambar / Preset -->
+      <div id="hp-library" class="home-subpanel active">
+        <div class="section-title stage-title-row">
+          <div class="row" style="gap:8px;min-width:0">
+            <span class="dot cyan" aria-hidden="true"></span>
+            <span id="homeLibTitle" class="stage-heading">Animasi</span>
+            <span id="homeLibSelectedName" class="stage-selected"></span>
+          </div>
+          <div class="row" style="gap:8px">
+            <button id="btnLibEdit" class="sm" disabled>Edit</button>
+            <button id="btnLibDelete" class="sm danger" disabled>Hapus</button>
           </div>
         </div>
+        <div id="homePresetGrid" class="preset-grid">
+          <div class="empty-hint">Memuat daftar preset...</div>
+        </div>
       </div>
-      <div class="row">
-        <button id="btnScoreSend" class="primary" style="flex:1">Kirim Skor ke LED</button>
-        <button id="btnScoreReset" class="danger">Reset Skor</button>
-      </div>
-    </div>
-  </div>
-  </div><!-- /.home-body -->
 
-  <footer style="text-align:center;font-size:11px;color:var(--muted);padding:6px 0 0 0;border-top:1px solid var(--border);flex-shrink:0">
-    &copy; 2026 <a href="https://github.com/nurhidayatdev" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">nurhidayatdev</a> &middot; PixelMatrix Studio
+      <!-- Panel: Teks -->
+      <div id="hp-text" class="home-subpanel">
+        <div class="section-title"><span>Teks Berjalan</span></div>
+        <div class="field">
+          <label>Teks (Font Piksel 4x5)</label>
+          <input type="text" id="homeTextInput" value="HELLO" maxlength="24" style="font-size:14px;padding:10px 12px;font-family:var(--font-mono)">
+        </div>
+        <div class="row">
+          <select id="homeTextMode" style="flex:1;padding:9px 12px">
+            <option value="scroll">Scroll Kanan -> Kiri</option>
+            <option value="center">Tengah (Hold)</option>
+          </select>
+          <input type="color" id="homeTextColor" value="#22D3EE" style="width:46px;height:38px">
+        </div>
+        <div class="row">
+          <button id="btnHomeTextRun" class="primary" style="flex:1">Buat & Kirim ke LED</button>
+          <button id="btnHomeTextEdit">Buka di Editor</button>
+        </div>
+      </div>
+
+      <!-- Panel: Jam & Alarm -->
+      <div id="hp-alarm" class="home-subpanel">
+        <div class="section-title"><span>Jam & Alarm</span></div>
+        <div class="big-display" id="homeClockDisplay">00:00:00</div>
+        <div class="row">
+          <button id="btnSendClockNow" class="primary" style="flex:1">Kirim Jam ke LED</button>
+        </div>
+        <div class="row">
+          <input type="time" id="homeAlarmTime" value="07:00" style="padding:9px;font-size:13px">
+          <input type="text" id="homeAlarmLabel" placeholder="Label alarm (opsional)" style="flex:1;padding:9px">
+          <select id="homeAlarmMedia" style="padding:9px;max-width:220px" title="Tampilan LED saat alarm berbunyi">
+            <option value="default">Default (Teks ALARM)</option>
+          </select>
+          <input type="number" id="homeAlarmDur" value="30" min="5" max="600" style="width:76px;padding:9px" title="Durasi tampil (detik)">
+          <span class="label-secondary">detik</span>
+          <button id="btnHomeAlarmSave" class="primary">Tambah Alarm</button>
+        </div>
+        <div id="homeAlarmList" class="sched-list"></div>
+      </div>
+
+      <!-- Panel: Jadwal -->
+      <div id="hp-schedule" class="home-subpanel">
+        <div class="section-title"><span>Jadwal ON / OFF</span></div>
+        <div class="row">
+          <input type="time" id="schedTime" value="18:00" style="padding:8px">
+          <select id="schedAction" style="padding:8px">
+            <option value="on">Nyalakan (ON)</option>
+            <option value="off">Matikan (OFF)</option>
+          </select>
+          <input type="text" id="schedLabel" placeholder="Catatan singkat" style="flex:1;padding:8px">
+          <button id="btnSchedAdd" class="primary">Tambah</button>
+        </div>
+        <div id="schedList" class="sched-list"></div>
+      </div>
+
+      <!-- Panel: Stopwatch -->
+      <div id="hp-stopwatch" class="home-subpanel">
+        <div class="section-title"><span>Stopwatch</span></div>
+        <div class="big-display" id="swDisplay">00:00.0</div>
+        <div class="row">
+          <button id="btnSwStart" class="primary" style="flex:1">Mulai</button>
+          <button id="btnSwReset" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <!-- Panel: Countdown -->
+      <div id="hp-countdown" class="home-subpanel">
+        <div class="section-title"><span>Countdown</span></div>
+        <div class="big-display" id="cdDisplay">05:00</div>
+        <div class="row">
+          <label class="label-secondary">Menit</label>
+          <input type="number" id="cdMin" value="5" min="0" max="99" style="width:72px">
+          <label class="label-secondary">Detik</label>
+          <input type="number" id="cdSec" value="0" min="0" max="59" style="width:72px">
+          <button id="btnCdSet" class="sm">Set</button>
+        </div>
+        <div class="row">
+          <button id="btnCdStart" class="primary" style="flex:1">Mulai</button>
+          <button id="btnCdReset" class="danger">Reset</button>
+        </div>
+      </div>
+
+      <!-- Panel: Scoreboard -->
+      <div id="hp-score" class="home-subpanel">
+        <div class="section-title"><span>Scoreboard</span></div>
+        <div class="score-grid">
+          <div class="score-box">
+            <div class="score-label team-a">TIM A</div>
+            <div class="score-val" id="scoreA" style="color:var(--score-a)">000</div>
+            <div class="row">
+              <button id="btnScoreAMinus" class="sm">-</button>
+              <button id="btnScoreAPlus" class="primary">+1</button>
+            </div>
+          </div>
+          <div class="score-colon">:</div>
+          <div class="score-box">
+            <div class="score-label team-b">TIM B</div>
+            <div class="score-val" id="scoreB" style="color:var(--score-b)">000</div>
+            <div class="row">
+              <button id="btnScoreBMinus" class="sm">-</button>
+              <button id="btnScoreBPlus" class="primary">+1</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnScoreSend" class="primary" style="flex:1">Kirim Skor ke LED</button>
+          <button id="btnScoreReset" class="danger">Reset Skor</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 <a href="https://github.com/nurhidayatdev" target="_blank" rel="noopener">nurhidayatdev</a> &middot; PixelMatrix Studio
   </footer>
 </div>
 
 <!-- EDITOR VIEW -->
 <div id="editorView" style="display:none">
 
-<header>
-  <div class="brand" id="editorBrandHome" title="Kembali ke Beranda" style="cursor:pointer">
-    <div class="brand-logo" aria-hidden="true">
-      <span style="background:#EA4335"></span><span style="background:#EA4335"></span><span style="background:#34A853"></span><span style="background:#34A853"></span>
-      <span style="background:#EA4335"></span><span style="background:#000"></span><span style="background:#000"></span><span style="background:#34A853"></span>
-      <span style="background:#4285F4"></span><span style="background:#000"></span><span style="background:#000"></span><span style="background:#FBBC05"></span>
-      <span style="background:#4285F4"></span><span style="background:#4285F4"></span><span style="background:#FBBC05"></span><span style="background:#FBBC05"></span>
+<header class="editor-header">
+  <div class="editor-header-inner">
+    <div class="brand" id="editorBrandHome" title="Kembali ke Beranda" style="cursor:pointer">
+      <div class="brand-logo" aria-hidden="true">
+        <span style="background:#FF6B6B"></span><span style="background:#FFB785"></span><span style="background:#22D3EE"></span><span style="background:#10B981"></span>
+        <span style="background:#6D5DF6"></span><span style="background:#1C1C2B"></span><span style="background:#1C1C2B"></span><span style="background:#FFB785"></span>
+        <span style="background:#22D3EE"></span><span style="background:#1C1C2B"></span><span style="background:#1C1C2B"></span><span style="background:#C6C0FF"></span>
+        <span style="background:#10B981"></span><span style="background:#6D5DF6"></span><span style="background:#FF6B6B"></span><span style="background:#22D3EE"></span>
+      </div>
+      <div>
+        <h1>PixelMatrix Studio</h1>
+        <div class="sub">iDotMatrix LED Editor</div>
+      </div>
     </div>
-    <div>
-      <h1>PixelMatrix Studio</h1>
-      <div class="sub">iDotMatrix LED Editor</div>
-    </div>
-  </div>
 
-  <div class="header-actions">
-    <div style="display:none">
-      <button id="btnBackHome" class="sm">Beranda</button>
-      <select id="presetSelect"><option value="">-- Pilih Preset --</option><optgroup id="customPresetGroup" label="Daftar Preset"></optgroup></select>
-      <button id="btnLoadPreset" class="sm primary">Muat</button>
-      <button id="btnUpdatePreset" class="sm">Update</button>
-      <button id="btnDeletePreset" class="sm danger">Hapus</button>
+    <div class="header-actions">
+      <div style="display:none">
+        <button id="btnBackHome" class="sm">Beranda</button>
+        <select id="presetSelect"><option value="">-- Pilih Preset --</option><optgroup id="customPresetGroup" label="Daftar Preset"></optgroup></select>
+        <button id="btnLoadPreset" class="sm primary">Muat</button>
+        <button id="btnUpdatePreset" class="sm">Update</button>
+        <button id="btnDeletePreset" class="sm danger">Hapus</button>
+      </div>
+      <span class="pill bt-pill"><span class="dot" id="hdrBtDot"></span> <span id="hdrBtText">BLE Terputus</span></span>
+      <button type="button" id="btnThemeToggleEditor" class="icon-toggle-btn" title="Ganti ke Light Mode" aria-label="Ganti tema">
+        <svg class="ico ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="ico ico-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <button id="btnSettingsModal" class="sm" title="Pengaturan">Pengaturan</button>
+      <button id="btnSavePreset" class="sm primary" title="Simpan atau perbarui preset">Simpan</button>
     </div>
-    <span class="pill"><span class="dot" id="hdrBtDot"></span> <span id="hdrBtText">BLE Terputus</span></span>
-    <button id="btnSettingsModal" class="sm" title="Pengaturan">Pengaturan</button>
-    <button id="btnSavePreset" class="sm primary" title="Simpan atau perbarui preset">Simpan</button>
   </div>
 </header>
 
@@ -343,7 +385,7 @@
       <div class="preview-wrap" style="margin-top:8px;border:none;padding:2px 0;background:transparent">
         <canvas id="miniPreview" width="80" height="80"></canvas>
         <div style="font-size:11px;color:var(--muted)">
-          <div id="previewInfo" style="color:#fff;font-weight:600">1 frame</div>
+          <div id="previewInfo" style="color:var(--on-surface);font-weight:600">1 frame</div>
           <div id="totalDurInfo">Total durasi: 100 ms</div>
           <div style="margin-top:4px;display:flex;gap:4px">
             <button id="btnCopyAscii" class="sm">Salin ASCII</button>
@@ -357,9 +399,12 @@
       <button id="btnWbFill" class="sm">Fill Warna</button>
       <button id="btnWbSetBright" class="sm">Set</button>
     </div>
-    <div class="row-between">
-      <span style="font-size:11px;color:var(--muted)">Brightness</span>
-      <input type="range" id="wbBright" min="5" max="100" value="75" style="flex:1;min-width:60px">
+    <div class="field">
+      <div class="row-between">
+        <span class="label-secondary">Brightness</span>
+        <span id="editorBrightVal" class="mono-cyan">75%</span>
+      </div>
+      <input type="range" id="wbBright" min="5" max="100" value="75" style="width:100%">
     </div>
     <div class="row">
       <button id="btnWbSendFrame" class="sm primary" style="flex:1">Kirim PNG</button>
@@ -369,9 +414,9 @@
       <input type="checkbox" id="chkWbLiveDraw" checked> Live Draw
     </label>
 
-    <div class="row" style="gap:4px">
-      <span class="pill" id="coordPill" style="font-size:10px;padding:2px 6px">x: —, y: —</span>
-      <span class="pill" id="frameNamePill" style="font-size:10px;padding:2px 6px">Frame 1/1</span>
+    <div class="readout-bar">
+      <span class="mono-cyan" id="coordPill">x: —, y: —</span>
+      <span class="mono-muted" id="frameNamePill">Frame 1/1</span>
       <span class="pill" id="toolPill" style="display:none">Pensil</span>
     </div>
   </aside>
@@ -456,8 +501,8 @@
     </div>
   </aside>
 </main>
-<footer style="text-align:center;font-size:11px;color:var(--muted);padding:6px 12px 14px 12px">
-  &copy; 2026 <a href="https://github.com/nurhidayatdev" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">nurhidayatdev</a> &middot; PixelMatrix Studio
+<footer class="app-footer">
+  &copy; 2026 <a href="https://github.com/nurhidayatdev" target="_blank" rel="noopener">nurhidayatdev</a> &middot; PixelMatrix Studio
 </footer>
 </div><!-- /#editorView -->
 
@@ -544,10 +589,10 @@
     <div class="section-title">Protokol & Shortcut</div>
     <div style="font-size:11px;display:flex;flex-direction:column;gap:6px;color:var(--muted)">
       <div class="note">UUID dan header paket BLE iDotMatrix bersifat <b>reverse-engineered komunitas</b>.</div>
-      <div><b style="color:#fff">Service:</b> <code>000000fa-0000-1000-8000-00805f9b34fb</code></div>
-      <div><b style="color:#fff">Write:</b> <code>0000fa02-0000-1000-8000-00805f9b34fb</code></div>
-      <div><b style="color:#fff">Notify:</b> <code>0000fa03-0000-1000-8000-00805f9b34fb</code></div>
-      <div><b style="color:#fff">Shortcut:</b> <code>B</code> Pensil • <code>E</code> Hapus • <code>G</code> Fill • <code>I</code> Pipet • <code>L</code> Garis • <code>R</code> Kotak • <code>C</code> Lingkar • <code>Space</code> Play • <code>Ctrl+Z/Y</code> Undo/Redo</div>
+      <div><b style="color:var(--on-surface)">Service:</b> <code>000000fa-0000-1000-8000-00805f9b34fb</code></div>
+      <div><b style="color:var(--on-surface)">Write:</b> <code>0000fa02-0000-1000-8000-00805f9b34fb</code></div>
+      <div><b style="color:var(--on-surface)">Notify:</b> <code>0000fa03-0000-1000-8000-00805f9b34fb</code></div>
+      <div><b style="color:var(--on-surface)">Shortcut:</b> <code>B</code> Pensil • <code>E</code> Hapus • <code>G</code> Fill • <code>I</code> Pipet • <code>L</code> Garis • <code>R</code> Kotak • <code>C</code> Lingkar • <code>Space</code> Play • <code>Ctrl+Z/Y</code> Undo/Redo</div>
     </div>
   </div>
 </div>
@@ -580,5 +625,47 @@
 
 <script src="config.local.js" onerror="window.LOCAL_GEMINI_KEY=window.LOCAL_GEMINI_KEY||''"></script>
 <script src="app.js"></script>
+<script>
+  (function () {
+    function applyTheme(theme) {
+      var next = theme === "light" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("pixelmatrix_theme", next); } catch (e) {}
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", next === "light" ? "#F4F2FC" : "#0B0B12");
+      var tip = next === "light" ? "Ganti ke Dark Mode" : "Ganti ke Light Mode";
+      ["btnThemeToggleHome", "btnThemeToggleEditor"].forEach(function (id) {
+        var btn = document.getElementById(id);
+        if (btn) {
+          btn.title = tip;
+          btn.setAttribute("aria-label", tip);
+        }
+      });
+      if (typeof renderCanvas === "function") {
+        try { renderCanvas(); } catch (e) {}
+      }
+    }
+    function toggleTheme() {
+      applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+    }
+    ["btnThemeToggleHome", "btnThemeToggleEditor"].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", toggleTheme);
+    });
+    applyTheme(document.documentElement.dataset.theme || "dark");
+
+    var wbBright = document.getElementById("wbBright");
+    var editorBrightVal = document.getElementById("editorBrightVal");
+    var homeBright = document.getElementById("homeBright");
+    function syncBright() {
+      if (wbBright && editorBrightVal) editorBrightVal.textContent = wbBright.value + "%";
+    }
+    if (wbBright) wbBright.addEventListener("input", syncBright);
+    if (homeBright) homeBright.addEventListener("input", function () {
+      if (editorBrightVal) editorBrightVal.textContent = homeBright.value + "%";
+    });
+    syncBright();
+  })();
+</script>
 </body>
 </html>

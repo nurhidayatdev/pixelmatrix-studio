@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelMatrix Studio — Kontrol Panel (Mobile · Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#5441DC',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#6D5DF6',
+            'on-primary-container': '#FFFFFF',
+            'secondary': '#5C5698',
+            'on-secondary': '#FFFFFF',
+            'secondary-container': '#E2DEFF',
+            'on-secondary-container': '#3B3478',
+            'tertiary': '#924800',
+            'on-tertiary': '#FFFFFF',
+            'tertiary-container': '#B75C00',
+            'on-tertiary-container': '#FFFFFF',
+            'error': '#BA1A1A',
+            'on-error': '#FFFFFF',
+            'error-container': '#FFDAD6',
+            'on-error-container': '#93000A',
+            'background': '#F4F2FC',
+            'on-background': '#1C1B24',
+            'surface': '#FCF8FF',
+            'surface-dim': '#DCD8E5',
+            'surface-bright': '#FFFFFF',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#F6F1FF',
+            'surface-container': '#F0ECF9',
+            'surface-container-high': '#EAE6F3',
+            'surface-container-highest': '#E5E0ED',
+            'on-surface': '#1C1B24',
+            'surface-variant': '#E4E0F4',
+            'on-surface-variant': '#474555',
+            'outline': '#787586',
+            'outline-variant': '#C8C4D7',
+            'cyan-pulse': '#006780',
+            'on-cyan-pulse': '#FFFFFF',
+            'signal-on': '#006C4A',
+            'on-signal-on': '#FFFFFF',
+            'signal-on-container': '#D1FAE5',
+            'on-signal-on-container': '#004B32',
+            'led-well': '#11111A',
+            'led-cell': '#1C1C2B',
+            'led-cyan': '#22D3EE',
+            'led-amber': '#FFB785',
+            'led-green': '#10B981',
+            'led-red': '#FF6B6B',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+            'page-margin': '16px',
+          },
+          fontFamily: {
+            'headline': ['"Space Grotesk"', 'sans-serif'],
+            'title': ['"Space Grotesk"', 'sans-serif'],
+            'body': ['"Geist"', 'sans-serif'],
+            'label': ['"Geist"', 'sans-serif'],
+            'mono': ['"Space Mono"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'headline-lg-mobile': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+            'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+            'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+            'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+            'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '700' }],
+          },
+          transitionDuration: {
+            'key-press': '100ms',
+            'panel-enter': '180ms',
+          },
+          transitionDelay: {
+            'key-press': '0ms',
+            'panel-enter': '0ms',
+          },
+          transitionTimingFunction: {
+            'key-press': 'ease-out',
+            'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .chassis-bg {
+      background-color: #F4F2FC;
+      background-image:
+        radial-gradient(at 20% 10%, rgba(109, 93, 246, 0.16) 0px, transparent 55%),
+        radial-gradient(at 80% 35%, rgba(34, 211, 238, 0.18) 0px, transparent 50%),
+        radial-gradient(at 50% 90%, rgba(109, 93, 246, 0.12) 0px, transparent 55%),
+        radial-gradient(rgba(84, 65, 220, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 16px 16px;
+    }
+    .feature-grid-bg {
+      background-image: linear-gradient(rgba(84, 65, 220, 0.05) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(84, 65, 220, 0.05) 1px, transparent 1px);
+      background-size: 10px 10px;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body chassis-bg antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Mobile Header -->
+    <header class="bg-surface-container-lowest/70 backdrop-blur-xl border-b border-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-9 h-9 rounded-md bg-led-well border border-outline-variant p-1 grid grid-cols-4 gap-0.5 shrink-0" aria-hidden="true">
+          <span class="rounded-sm bg-led-red"></span><span class="rounded-sm bg-led-amber"></span><span class="rounded-sm bg-led-cyan"></span><span class="rounded-sm bg-led-green"></span>
+          <span class="rounded-sm bg-primary-container"></span><span class="rounded-sm bg-led-cell"></span><span class="rounded-sm bg-led-cell"></span><span class="rounded-sm bg-led-amber"></span>
+          <span class="rounded-sm bg-led-cyan"></span><span class="rounded-sm bg-led-cell"></span><span class="rounded-sm bg-led-cell"></span><span class="rounded-sm bg-primary-container"></span>
+          <span class="rounded-sm bg-led-green"></span><span class="rounded-sm bg-primary-container"></span><span class="rounded-sm bg-led-red"></span><span class="rounded-sm bg-led-cyan"></span>
+        </div>
+        <div>
+          <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">PixelMatrix Studio</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kontrol Panel LED iDotMatrix</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest/85 backdrop-blur-md border border-outline-variant">
+          <span class="w-2 h-2 rounded-full bg-error"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Belum Terhubung</span>
+        </div>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded bg-primary-container text-on-primary-container border border-primary/30">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Buka Editor</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Mobile Stack -->
+    <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- KONTROL PERANGKAT -->
+      <section class="bg-surface-container-lowest/70 backdrop-blur-xl border border-outline-variant/70 border-t-surface-bright shadow-sm rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">KONTROL PERANGKAT</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-cyan-pulse">BLE 5.0</span>
+        </header>
+
+        <div class="grid grid-cols-4 gap-gutter-sm">
+          <button type="button" class="col-span-3 py-gutter-sm rounded bg-primary-container text-on-primary-container border border-primary/30 font-label text-label-lg">Hubungkan IDM-*</button>
+          <button type="button" class="col-span-1 py-gutter-sm rounded bg-error-container text-on-error-container border border-error/30 font-label text-label-md">Putus</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="inline-flex items-center justify-center gap-gutter-sm py-gutter-sm rounded bg-signal-on-container text-on-signal-on-container border border-signal-on/30 font-label text-label-lg">
+            <span class="w-1.5 h-1.5 rounded-full bg-signal-on"></span>
+            <span>ON</span>
+          </button>
+          <button type="button" class="inline-flex items-center justify-center gap-gutter-sm py-gutter-sm rounded bg-error-container text-on-error-container border border-error/30 font-label text-label-lg">
+            <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+            <span>OFF</span>
+          </button>
+        </div>
+
+        <label class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Kecerahan</span>
+            <span id="mob-bright" data-design-text-token="mono-md" class="font-mono text-mono-md text-cyan-pulse tabular-nums">75%</span>
+          </div>
+          <input type="range" min="0" max="100" value="75" oninput="document.getElementById(&#39;mob-bright&#39;).textContent=this.value+&#39;%&#39;" class="w-full h-2 bg-surface-container-high rounded-full appearance-none cursor-pointer accent-primary-container border border-outline-variant">
+        </label>
+      </section>
+
+      <!-- MENU FITUR -->
+      <section class="bg-surface-container-lowest/70 backdrop-blur-xl border border-outline-variant/70 border-t-surface-bright shadow-sm rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">MENU FITUR</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">9 MODE</span>
+        </header>
+
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" class="flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 feature-grid-bg border border-outline-variant rounded-md py-gutter-md">
+            <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">image</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Graffiti</span>
+          </button>
+          <button type="button" class="relative overflow-hidden flex flex-col items-center justify-center gap-gutter-xs bg-secondary-container feature-grid-bg border border-primary/50 rounded-md py-gutter-md ring-1 ring-primary/30">
+            <span class="w-6 h-0.5 bg-cyan-pulse rounded-full absolute top-1.5"></span>
+            <span class="material-symbols-outlined text-headline-sm text-primary">smart_display</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-secondary-container">Animasi</span>
+          </button>
+          <button type="button" class="flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 feature-grid-bg border border-outline-variant rounded-md py-gutter-md">
+            <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">title</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Teks</span>
+          </button>
+          <button type="button" class="flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 feature-grid-bg border border-outline-variant rounded-md py-gutter-md">
+            <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">alarm</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Alarm</span>
+          </button>
+          <button type="button" class="flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 feature-grid-bg border border-outline-variant rounded-md py-gutter-md">
+            <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">calendar_today</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Jadwal</span>
+          </button>
+          <button type="button" class="flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 feature-grid-bg border border-outline-variant rounded-md py-gutter-md">
+            <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">timer</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Stopwatch</span>
+          </button>
+          <button type="button" class="flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 feature-grid-bg border border-outline-variant rounded-md py-gutter-md">
+            <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">hourglass_empty</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Countdown</span>
+          </button>
+          <button type="button" class="flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 feature-grid-bg border border-outline-variant rounded-md py-gutter-md">
+            <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">scoreboard</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Scoreboard</span>
+          </button>
+          <button type="button" class="flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 feature-grid-bg border border-outline-variant rounded-md py-gutter-md">
+            <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">grid_view</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Preset</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-outline-variant py-gutter-md px-gutter-lg text-center">
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+        © 2026 <span class="text-on-surface">nurhidayatdev</span> · PixelMatrix Studio
+      </p>
+    </footer>
+  </div>
+
+
+</body></html>

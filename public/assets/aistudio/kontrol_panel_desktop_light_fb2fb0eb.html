@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelMatrix Studio — Kontrol Panel LED iDotMatrix (Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#5441DC',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#6D5DF6',
+            'on-primary-container': '#FFFFFF',
+            'secondary': '#5C5698',
+            'on-secondary': '#FFFFFF',
+            'secondary-container': '#E2DEFF',
+            'on-secondary-container': '#3B3478',
+            'tertiary': '#924800',
+            'on-tertiary': '#FFFFFF',
+            'tertiary-container': '#B75C00',
+            'on-tertiary-container': '#FFFFFF',
+            'error': '#BA1A1A',
+            'on-error': '#FFFFFF',
+            'error-container': '#FFDAD6',
+            'on-error-container': '#93000A',
+            'background': '#F4F2FC',
+            'on-background': '#1C1B24',
+            'surface': '#FCF8FF',
+            'surface-dim': '#DCD8E5',
+            'surface-bright': '#FFFFFF',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#F6F1FF',
+            'surface-container': '#F0ECF9',
+            'surface-container-high': '#EAE6F3',
+            'surface-container-highest': '#E5E0ED',
+            'on-surface': '#1C1B24',
+            'surface-variant': '#E4E0F4',
+            'on-surface-variant': '#474555',
+            'outline': '#787586',
+            'outline-variant': '#C8C4D7',
+            'cyan-pulse': '#006780',
+            'on-cyan-pulse': '#FFFFFF',
+            'signal-on': '#006C4A',
+            'on-signal-on': '#FFFFFF',
+            'signal-on-container': '#D1FAE5',
+            'on-signal-on-container': '#004B32',
+            'led-well': '#11111A',
+            'led-cell': '#1C1C2B',
+            'led-cyan': '#22D3EE',
+            'led-amber': '#FFB785',
+            'led-green': '#10B981',
+            'led-red': '#FF6B6B',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+            'page-margin': '16px',
+          },
+          fontFamily: {
+            'headline': ['"Space Grotesk"', 'sans-serif'],
+            'title': ['"Space Grotesk"', 'sans-serif'],
+            'body': ['"Geist"', 'sans-serif'],
+            'label': ['"Geist"', 'sans-serif'],
+            'mono': ['"Space Mono"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'headline-lg-mobile': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+            'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+            'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+            'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+            'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '700' }],
+          },
+          transitionDuration: {
+            'key-press': '100ms',
+            'panel-enter': '180ms',
+          },
+          transitionDelay: {
+            'key-press': '0ms',
+            'panel-enter': '0ms',
+          },
+          transitionTimingFunction: {
+            'key-press': 'ease-out',
+            'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .chassis-bg {
+      background-color: #F4F2FC;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(109, 93, 246, 0.16) 0px, transparent 48%),
+        radial-gradient(at 85% 20%, rgba(34, 211, 238, 0.18) 0px, transparent 45%),
+        radial-gradient(at 50% 90%, rgba(109, 93, 246, 0.12) 0px, transparent 50%),
+        radial-gradient(rgba(84, 65, 220, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 20px 20px;
+    }
+    .feature-grid-bg {
+      background-image: linear-gradient(rgba(84, 65, 220, 0.05) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(84, 65, 220, 0.05) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body chassis-bg antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Hardware Telemetry Bar -->
+    <header class="bg-surface-container-lowest/70 backdrop-blur-xl border-b border-outline-variant/60 px-gutter-xl py-gutter-md">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-lg">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-led-well border border-outline-variant p-1.5 grid grid-cols-4 gap-0.5 shrink-0" aria-hidden="true">
+            <span class="rounded-sm bg-led-red"></span><span class="rounded-sm bg-led-amber"></span><span class="rounded-sm bg-led-cyan"></span><span class="rounded-sm bg-led-green"></span>
+            <span class="rounded-sm bg-primary-container"></span><span class="rounded-sm bg-led-cell"></span><span class="rounded-sm bg-led-cell"></span><span class="rounded-sm bg-led-amber"></span>
+            <span class="rounded-sm bg-led-cyan"></span><span class="rounded-sm bg-led-cell"></span><span class="rounded-sm bg-led-cell"></span><span class="rounded-sm bg-primary-container"></span>
+            <span class="rounded-sm bg-led-green"></span><span class="rounded-sm bg-primary-container"></span><span class="rounded-sm bg-led-red"></span><span class="rounded-sm bg-led-cyan"></span>
+          </div>
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">PixelMatrix Studio</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kontrol Panel LED iDotMatrix</p>
+          </div>
+        </div>
+
+        <!-- Center 4-Color LED Dot-Matrix Visualizer -->
+        <div class="hidden lg:flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-md bg-led-well border border-outline-variant" aria-hidden="true">
+          <div class="grid grid-cols-5 gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-cell"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-cell"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-cell"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span><span class="w-1.5 h-1.5 rounded-full bg-led-red"></span>
+          </div>
+          <div class="grid grid-cols-4 gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-led-cyan"></span><span class="w-1.5 h-1.5 rounded-full bg-led-cell"></span><span class="w-1.5 h-1.5 rounded-full bg-led-cyan"></span><span class="w-1.5 h-1.5 rounded-full bg-led-cell"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-led-cyan"></span><span class="w-1.5 h-1.5 rounded-full bg-led-cyan"></span><span class="w-1.5 h-1.5 rounded-full bg-led-cyan"></span><span class="w-1.5 h-1.5 rounded-full bg-led-cyan"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+          </div>
+          <div class="grid grid-cols-4 gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-led-green"></span><span class="w-1.5 h-1.5 rounded-full bg-led-green"></span><span class="w-1.5 h-1.5 rounded-full bg-led-green"></span><span class="w-1.5 h-1.5 rounded-full bg-led-green"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-led-green"></span><span class="w-1.5 h-1.5 rounded-full bg-led-cell"></span><span class="w-1.5 h-1.5 rounded-full bg-led-cell"></span><span class="w-1.5 h-1.5 rounded-full bg-led-green"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-led-green"></span><span class="w-1.5 h-1.5 rounded-full bg-led-green"></span><span class="w-1.5 h-1.5 rounded-full bg-led-green"></span><span class="w-1.5 h-1.5 rounded-full bg-led-green"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-led-green"></span><span class="w-1.5 h-1.5 rounded-full bg-led-green"></span><span class="w-1.5 h-1.5 rounded-full bg-led-green"></span><span class="w-1.5 h-1.5 rounded-full bg-led-green"></span>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-led-amber"></span><span class="w-1.5 h-1.5 rounded-full bg-led-amber"></span><span class="w-1.5 h-1.5 rounded-full bg-led-amber"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-led-amber"></span><span class="w-1.5 h-1.5 rounded-full bg-led-cell"></span><span class="w-1.5 h-1.5 rounded-full bg-led-amber"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-led-amber"></span><span class="w-1.5 h-1.5 rounded-full bg-led-amber"></span><span class="w-1.5 h-1.5 rounded-full bg-led-amber"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-led-amber"></span><span class="w-1.5 h-1.5 rounded-full bg-led-amber"></span><span class="w-1.5 h-1.5 rounded-full bg-led-amber"></span>
+          </div>
+        </div>
+
+        <!-- Right BLE Telemetry & Editor CTA -->
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest/85 backdrop-blur-md border border-outline-variant shrink-0">
+            <span class="w-2 h-2 rounded-full bg-signal-on"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">Web BLE: IDM-459506</span>
+          </div>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary-container text-on-primary-container border border-primary/30 hover:bg-primary active:translate-y-px transition-colors duration-key-press ease-key-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-pulse">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Buka Editor</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Hardware Workstation Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <!-- Left Control Deck -->
+      <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-gutter-lg">
+        <!-- KONTROL PERANGKAT -->
+        <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest/70 backdrop-blur-xl border border-outline-variant/70 border-t-surface-bright shadow-sm rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">KONTROL PERANGKAT</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-cyan-pulse">BLE 5.0</span>
+          </header>
+
+          <!-- Hubungkan & Putus -->
+          <div class="grid grid-cols-4 gap-gutter-sm">
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="col-span-3 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary-container text-on-primary-container border border-primary/30 hover:bg-primary active:translate-y-px transition-colors duration-key-press ease-key-press">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Hubungkan IDM-*</span>
+            </button>
+            <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="col-span-1 inline-flex items-center justify-center px-gutter-sm py-gutter-sm rounded bg-error-container text-on-error-container border border-error/30 hover:bg-error-container/80 active:translate-y-px transition-colors duration-key-press ease-key-press">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Putus</span>
+            </button>
+          </div>
+
+          <!-- ON / OFF Hardware Rocker -->
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" class="inline-flex items-center justify-center gap-gutter-sm py-gutter-sm rounded bg-signal-on-container text-on-signal-on-container border border-signal-on/30 hover:bg-signal-on-container/80 active:translate-y-px transition-colors duration-key-press ease-key-press">
+              <span class="w-1.5 h-1.5 rounded-full bg-signal-on"></span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">ON</span>
+            </button>
+            <button type="button" class="inline-flex items-center justify-center gap-gutter-sm py-gutter-sm rounded bg-error-container text-on-error-container border border-error/30 hover:bg-error-container/80 active:translate-y-px transition-colors duration-key-press ease-key-press">
+              <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">OFF</span>
+            </button>
+          </div>
+
+          <!-- Kecerahan Slider -->
+          <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-gutter-sm pt-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Kecerahan</span>
+              <span id="brightness-val" data-design-text-token="mono-md" class="font-mono text-mono-md text-cyan-pulse tabular-nums">66%</span>
+            </div>
+            <input type="range" min="0" max="100" value="66" step="1" oninput="document.getElementById(&#39;brightness-val&#39;).textContent = this.value + &#39;%&#39;" class="w-full h-2 bg-surface-container-high rounded-full appearance-none cursor-pointer accent-primary-container border border-outline-variant">
+          </label>
+        </section>
+
+        <!-- MENU FITUR -->
+        <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest/70 backdrop-blur-xl border border-outline-variant/70 border-t-surface-bright shadow-sm rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">MENU FITUR</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">9 MODE</span>
+          </header>
+
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <button type="button" class="feature-tile flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 backdrop-blur-md feature-grid-bg border border-outline-variant/80 rounded-md py-gutter-md px-gutter-xs hover:bg-surface-container hover:border-primary/40 transition-colors duration-key-press">
+              <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">image</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Graffiti</span>
+            </button>
+            <button type="button" class="feature-tile relative overflow-hidden flex flex-col items-center justify-center gap-gutter-xs bg-secondary-container backdrop-blur-md feature-grid-bg border border-primary/50 rounded-md py-gutter-md px-gutter-xs ring-1 ring-primary/30 transition-colors duration-key-press">
+              <span class="w-6 h-0.5 bg-cyan-pulse rounded-full absolute top-1.5"></span>
+              <span class="material-symbols-outlined text-headline-sm text-primary">smart_display</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-secondary-container">Animasi</span>
+            </button>
+            <button type="button" class="feature-tile flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 backdrop-blur-md feature-grid-bg border border-outline-variant/80 rounded-md py-gutter-md px-gutter-xs hover:bg-surface-container hover:border-primary/40 transition-colors duration-key-press">
+              <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">title</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Teks</span>
+            </button>
+            <button type="button" class="feature-tile flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 backdrop-blur-md feature-grid-bg border border-outline-variant/80 rounded-md py-gutter-md px-gutter-xs hover:bg-surface-container hover:border-primary/40 transition-colors duration-key-press">
+              <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">alarm</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Alarm</span>
+            </button>
+            <button type="button" class="feature-tile flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 backdrop-blur-md feature-grid-bg border border-outline-variant/80 rounded-md py-gutter-md px-gutter-xs hover:bg-surface-container hover:border-primary/40 transition-colors duration-key-press">
+              <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">calendar_today</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Jadwal</span>
+            </button>
+            <button type="button" class="feature-tile flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 backdrop-blur-md feature-grid-bg border border-outline-variant/80 rounded-md py-gutter-md px-gutter-xs hover:bg-surface-container hover:border-primary/40 transition-colors duration-key-press">
+              <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">timer</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Stopwatch</span>
+            </button>
+            <button type="button" class="feature-tile flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 backdrop-blur-md feature-grid-bg border border-outline-variant/80 rounded-md py-gutter-md px-gutter-xs hover:bg-surface-container hover:border-primary/40 transition-colors duration-key-press">
+              <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">hourglass_empty</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Countdown</span>
+            </button>
+            <button type="button" class="feature-tile flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 backdrop-blur-md feature-grid-bg border border-outline-variant/80 rounded-md py-gutter-md px-gutter-xs hover:bg-surface-container hover:border-primary/40 transition-colors duration-key-press">
+              <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">scoreboard</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Scoreboard</span>
+            </button>
+            <button type="button" class="feature-tile flex flex-col items-center justify-center gap-gutter-xs bg-surface-container-low/75 backdrop-blur-md feature-grid-bg border border-outline-variant/80 rounded-md py-gutter-md px-gutter-xs hover:bg-surface-container hover:border-primary/40 transition-colors duration-key-press">
+              <span class="material-symbols-outlined text-headline-sm text-on-surface-variant">grid_view</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Preset</span>
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Main Stage: Animasi Gallery -->
+      <section class="lg:col-span-8 xl:col-span-9 bg-surface-container-lowest/70 backdrop-blur-xl border border-outline-variant/70 border-t-surface-bright shadow-sm rounded-lg p-gutter-lg min-h-96 flex flex-col gap-gutter-lg">
+        <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-2 h-2 rounded-full bg-cyan-pulse"></span>
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Animasi</h2>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded bg-surface-container-high/80 backdrop-blur-md text-on-surface border border-outline-variant hover:bg-surface-container-highest transition-colors duration-key-press">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Edit</span>
+            </button>
+            <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded bg-error-container text-on-error-container border border-error/30 hover:bg-error-container/80 transition-colors duration-key-press">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Hapus</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 6 LED Pixel Art Animation Thumbnails -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-gutter-md">
+          <!-- Card 1: <> Code Brackets -->
+          <button type="button" class="group bg-surface-container-low border border-primary/60 ring-1 ring-primary/30 rounded-md p-gutter-sm hover:border-cyan-pulse transition-colors duration-key-press">
+            <div class="aspect-square bg-led-well rounded-sm p-gutter-sm border border-outline-variant/50 flex items-center justify-center">
+              <div class="grid grid-cols-7 gap-0.5 w-full h-full">
+                <span></span><span></span><span class="bg-led-red rounded-sm"></span><span></span><span class="bg-led-green rounded-sm"></span><span></span><span></span>
+                <span></span><span class="bg-led-red rounded-sm"></span><span></span><span></span><span></span><span class="bg-led-green rounded-sm"></span><span></span>
+                <span class="bg-led-red rounded-sm"></span><span></span><span></span><span></span><span></span><span></span><span class="bg-led-amber rounded-sm"></span>
+                <span class="bg-primary-container rounded-sm"></span><span></span><span></span><span></span><span></span><span></span><span class="bg-led-amber rounded-sm"></span>
+                <span></span><span class="bg-primary-container rounded-sm"></span><span></span><span></span><span></span><span class="bg-led-amber rounded-sm"></span><span></span>
+                <span></span><span></span><span class="bg-primary-container rounded-sm"></span><span></span><span class="bg-led-amber rounded-sm"></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Card 2: Monochrome Pixel Emblem -->
+          <button type="button" class="group bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm hover:border-primary/50 transition-colors duration-key-press">
+            <div class="aspect-square bg-led-well rounded-sm p-gutter-sm border border-outline-variant/50 flex items-center justify-center">
+              <div class="grid grid-cols-7 gap-0.5 w-full h-full">
+                <span></span><span></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span></span><span></span>
+                <span></span><span class="bg-surface-bright rounded-sm"></span><span></span><span class="bg-surface-bright rounded-sm"></span><span></span><span class="bg-surface-bright rounded-sm"></span><span></span>
+                <span class="bg-surface-bright rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span>
+                <span class="bg-surface-bright rounded-sm"></span><span></span><span class="bg-surface-bright rounded-sm"></span><span></span><span class="bg-surface-bright rounded-sm"></span><span></span><span class="bg-surface-bright rounded-sm"></span>
+                <span></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span></span>
+                <span></span><span class="bg-surface-bright rounded-sm"></span><span></span><span></span><span></span><span class="bg-surface-bright rounded-sm"></span><span></span>
+                <span class="bg-surface-bright rounded-sm"></span><span></span><span></span><span></span><span></span><span></span><span class="bg-surface-bright rounded-sm"></span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Card 3: GoGL Multicolor -->
+          <button type="button" class="group bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm hover:border-primary/50 transition-colors duration-key-press">
+            <div class="aspect-square bg-led-well rounded-sm p-gutter-sm border border-outline-variant/50 flex flex-col justify-between">
+              <div class="grid grid-cols-6 gap-1">
+                <span class="h-1 bg-led-red rounded-sm"></span><span class="h-1 bg-led-amber rounded-sm"></span><span class="h-1 bg-led-green rounded-sm"></span><span class="h-1 bg-led-cyan rounded-sm"></span><span class="h-1 bg-primary-container rounded-sm"></span><span class="h-1 bg-led-red rounded-sm"></span>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-center text-led-amber tracking-widest">GoGL</span>
+              <div class="grid grid-cols-6 gap-1">
+                <span class="h-1 bg-led-cyan rounded-sm"></span><span class="h-1 bg-led-green rounded-sm"></span><span class="h-1 bg-led-amber rounded-sm"></span><span class="h-1 bg-led-red rounded-sm"></span><span class="h-1 bg-primary-container rounded-sm"></span><span class="h-1 bg-led-green rounded-sm"></span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Card 4: Cyan Pixel Bear -->
+          <button type="button" class="group bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm hover:border-primary/50 transition-colors duration-key-press">
+            <div class="aspect-square bg-led-well rounded-sm p-gutter-sm border border-outline-variant/50 flex items-center justify-center">
+              <div class="grid grid-cols-6 gap-0.5 w-full h-full">
+                <span class="bg-led-cyan rounded-sm"></span><span></span><span></span><span></span><span></span><span class="bg-led-cyan rounded-sm"></span>
+                <span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span>
+                <span class="bg-led-cyan rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span><span class="bg-surface-bright rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span>
+                <span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span><span class="bg-led-amber rounded-sm"></span><span class="bg-led-amber rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span>
+                <span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span><span class="bg-led-cyan rounded-sm"></span>
+                <span></span><span class="bg-led-cyan rounded-sm"></span><span></span><span></span><span class="bg-led-cyan rounded-sm"></span><span></span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Card 5: YAYA Indigo -->
+          <button type="button" class="group bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm hover:border-primary/50 transition-colors duration-key-press">
+            <div class="aspect-square bg-secondary-container rounded-sm p-gutter-sm border border-primary/20 flex flex-col items-center justify-center gap-gutter-xs">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tracking-widest">YA</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-cyan-pulse tracking-widest">YA</span>
+            </div>
+          </button>
+
+          <!-- Card 6: BANG Teal -->
+          <button type="button" class="group bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm hover:border-primary/50 transition-colors duration-key-press">
+            <div class="aspect-square bg-signal-on-container rounded-sm p-gutter-sm border border-signal-on/30 flex items-center justify-center">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-signal-on-container tracking-widest">BANG</span>
+            </div>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-outline-variant py-gutter-md px-gutter-xl text-center">
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+        © 2026 <span class="text-on-surface">nurhidayatdev</span> · PixelMatrix Studio
+      </p>
+    </footer>
+  </div>
+
+
+</body></html>

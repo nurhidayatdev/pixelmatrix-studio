@@ -232,18 +232,23 @@ function renderCanvas() {
   const onionAlpha = parseInt($("onionOpacity").value, 10) / 100;
   const bright = parseInt($("simBright").value, 10) / 100;
 
-  ctx.fillStyle = "#030712";
+  const isLight = document.documentElement.dataset.theme === "light";
+
+  ctx.fillStyle = isLight ? "#F0ECF9" : "#0B0B12";
   ctx.fillRect(0, 0, total, total);
 
   // Draw row & column numbers (1..sz) on all 4 sides
   ctx.save();
-  ctx.fillStyle = "#64748b";
-  ctx.font = sz === 16 ? "bold 10px ui-monospace, Consolas, monospace" : "bold 8px ui-monospace, Consolas, monospace";
+  ctx.font = sz === 16 ? '700 10px "Space Mono", ui-monospace, Consolas, monospace' : '700 8px "Space Mono", ui-monospace, Consolas, monospace';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  const midA = sz / 2 - 1;
+  const midB = sz / 2;
   for (let i = 0; i < sz; i++) {
     const label = String(i + 1);
     const pos = RULER + i * pxSize + pxSize / 2;
+    const isMid = i === midA || i === midB;
+    ctx.fillStyle = isMid ? (isLight ? "#006780" : "#22D3EE") : (isLight ? "#474555" : "#A8A5BC");
     ctx.fillText(label, pos, RULER / 2);
     ctx.fillText(label, pos, RULER + gridTotal + RULER / 2);
     ctx.fillText(label, RULER / 2, pos);
@@ -274,13 +279,14 @@ function renderCanvas() {
         ctx.shadowColor = `rgb(${br},${bg},${bb})`;
         ctx.shadowBlur = sz === 16 ? 8 : 4;
       }
-      ctx.fillStyle = isOff ? "#0f172a" : `rgb(${br},${bg},${bb})`;
+      ctx.fillStyle = isOff ? (isLight ? "#FFFFFF" : "#1C1C2B") : `rgb(${br},${bg},${bb})`;
       ctx.beginPath();
       ctx.arc(cx, cy, rad, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      ctx.fillStyle = isOff ? "#0a0f1f" : `rgb(${br},${bg},${bb})`;
-      ctx.fillRect(px + gap / 2, py + gap / 2, w, w);
+      const rx = px + gap / 2, ry = py + gap / 2;
+      ctx.fillStyle = isOff ? (isLight ? "#FFFFFF" : "#171723") : `rgb(${br},${bg},${bb})`;
+      ctx.fillRect(rx, ry, w, w);
     }
     ctx.restore();
   };
@@ -318,7 +324,7 @@ function renderCanvas() {
   if ($("chkCenterCross")?.checked) {
     const mid = RULER + gridTotal / 2;
     ctx.save();
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+    ctx.strokeStyle = isLight ? "rgba(0, 103, 128, 0.5)" : "rgba(34, 211, 238, 0.45)";
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();

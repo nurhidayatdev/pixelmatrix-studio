@@ -1,0 +1,414 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelMatrix Studio — iDotMatrix LED Editor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C6C0FF',
+        'on-primary': '#2700A1',
+        'primary-container': '#6D5DF6',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#B7B0F9',
+        'on-secondary': '#2D2766',
+        'secondary-container': '#322E63',
+        'on-secondary-container': '#D8D3FF',
+        'tertiary': '#FFB785',
+        'on-tertiary': '#502500',
+        'tertiary-container': '#B75C00',
+        'on-tertiary-container': '#FFFFFF',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#5C141A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0B0B12',
+        'on-background': '#E8E6F2',
+        'surface': '#11111A',
+        'surface-dim': '#0B0B12',
+        'surface-bright': '#2C2B3A',
+        'surface-container-lowest': '#08080D',
+        'surface-container-low': '#171723',
+        'surface-container': '#1C1C2B',
+        'surface-container-high': '#242436',
+        'surface-container-highest': '#2E2E44',
+        'on-surface': '#E8E6F2',
+        'surface-variant': '#36364D',
+        'on-surface-variant': '#A8A5BC',
+        'outline': '#6E6B85',
+        'outline-variant': '#2C2C40',
+        'cyan-pulse': '#22D3EE',
+        'on-cyan-pulse': '#042F38',
+        'signal-on': '#10B981',
+        'on-signal-on': '#022C22',
+        'signal-on-container': '#0B3B2E',
+        'on-signal-on-container': '#6EE7B7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-lg-mobile': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'key-press': '100ms',
+        'panel-enter': '180ms',
+      },
+      transitionDelay: {
+        'key-press': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'key-press': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .chassis-bg {
+      background-color: #0B0B12;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(109, 93, 246, 0.22) 0px, transparent 48%),
+        radial-gradient(at 85% 20%, rgba(34, 211, 238, 0.14) 0px, transparent 45%),
+        radial-gradient(at 50% 90%, rgba(109, 93, 246, 0.15) 0px, transparent 50%),
+        radial-gradient(rgba(198, 192, 255, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 20px 20px;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body chassis-bg antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="bg-surface/60 backdrop-blur-xl border-b border-on-surface/15 px-gutter-xl py-gutter-md">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-surface-container-lowest/75 backdrop-blur-md border border-on-surface/15 p-1.5 grid grid-cols-4 gap-0.5 shrink-0" aria-hidden="true">
+            <span class="rounded-sm bg-error"></span><span class="rounded-sm bg-tertiary"></span><span class="rounded-sm bg-cyan-pulse"></span><span class="rounded-sm bg-signal-on"></span>
+            <span class="rounded-sm bg-primary-container"></span><span class="rounded-sm bg-surface-variant"></span><span class="rounded-sm bg-surface-variant"></span><span class="rounded-sm bg-tertiary"></span>
+            <span class="rounded-sm bg-cyan-pulse"></span><span class="rounded-sm bg-surface-variant"></span><span class="rounded-sm bg-surface-variant"></span><span class="rounded-sm bg-primary"></span>
+            <span class="rounded-sm bg-signal-on"></span><span class="rounded-sm bg-primary-container"></span><span class="rounded-sm bg-error"></span><span class="rounded-sm bg-cyan-pulse"></span>
+          </div>
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">PixelMatrix Studio</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">iDotMatrix LED Editor</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest/60 backdrop-blur-md border border-on-surface/15">
+            <span class="w-2 h-2 rounded-full bg-signal-on"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">Web BLE: IDM-459506</span>
+          </div>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-surface-container-high/60 backdrop-blur-md text-on-surface border border-on-surface/15 border-t-on-surface/25 hover:bg-surface-container-highest/80 transition-colors duration-key-press">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Pengaturan</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-primary-container/90 backdrop-blur-md text-on-primary-container border border-primary/40 border-t-on-surface/30 hover:bg-primary-container transition-colors duration-key-press">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Simpan</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3-Column Editor Workstation -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <!-- Left Dock: Tools, Transform, Color, Palette, Panel Control -->
+      <aside class="lg:col-span-3 bg-surface-container-low/55 backdrop-blur-xl border border-on-surface/15 border-t-on-surface/25 shadow-lg rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- ALAT GAMBAR -->
+        <section class="flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">ALAT GAMBAR</h2>
+          <div class="grid grid-cols-5 gap-gutter-xs">
+            <button type="button" aria-label="Pensil" class="h-9 rounded bg-primary-container text-on-primary-container border border-primary/50 ring-1 ring-primary/40 flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">edit</span>
+            </button>
+            <button type="button" aria-label="Penghapus" class="h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">ink_eraser</span>
+            </button>
+            <button type="button" aria-label="Isi Warna" class="h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">format_color_fill</span>
+            </button>
+            <button type="button" aria-label="Pipet" class="h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">colorize</span>
+            </button>
+            <button type="button" aria-label="Garis" class="h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">pen_size_2</span>
+            </button>
+            <button type="button" aria-label="Kotak" class="h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">crop_square</span>
+            </button>
+            <button type="button" aria-label="Lingkaran" class="h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">circle</span>
+            </button>
+            <button type="button" aria-label="Undo" class="h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">undo</span>
+            </button>
+            <button type="button" aria-label="Redo" class="h-9 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">redo</span>
+            </button>
+            <button type="button" aria-label="Bersihkan" class="h-9 rounded bg-error-container text-on-error-container border border-error/30 hover:bg-error-container/80 flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">delete</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- TRANSFORMASI FRAME -->
+        <section class="flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">TRANSFORMASI FRAME</h2>
+          <div class="grid grid-cols-4 gap-gutter-xs">
+            <button type="button" aria-label="Geser Atas" class="h-8 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-title-md">keyboard_arrow_up</span></button>
+            <button type="button" aria-label="Geser Bawah" class="h-8 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-title-md">keyboard_arrow_down</span></button>
+            <button type="button" aria-label="Geser Kiri" class="h-8 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-title-md">keyboard_arrow_left</span></button>
+            <button type="button" aria-label="Geser Kanan" class="h-8 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-title-md">keyboard_arrow_right</span></button>
+            <button type="button" aria-label="Balik Vertikal" class="h-8 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-title-md">flip</span></button>
+            <button type="button" aria-label="Balik Horizontal" class="h-8 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-title-md">swap_horiz</span></button>
+            <button type="button" aria-label="Putar" class="h-8 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-title-md">rotate_right</span></button>
+            <button type="button" aria-label="Inversi" class="h-8 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-title-md">contrast</span></button>
+          </div>
+          <label class="flex items-center gap-gutter-sm cursor-pointer pt-gutter-xs">
+            <input type="checkbox" checked class="rounded-sm bg-surface-container-lowest border-outline-variant text-primary-container focus:ring-cyan-pulse">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Wrap-around saat geser</span>
+          </label>
+        </section>
+
+        <!-- WARNA AKTIF -->
+        <section class="flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">WARNA AKTIF</h2>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded bg-error border border-on-surface/30 shrink-0"></span>
+            <input type="text" value="#FF0000" aria-label="Kode Hex Warna Aktif" class="flex-1 min-w-0 bg-surface-container-lowest border border-outline-variant rounded px-gutter-sm py-gutter-xs font-mono text-mono-md text-on-surface focus:border-cyan-pulse focus-visible:ring-2 focus-visible:ring-cyan-pulse focus:outline-none">
+            <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-surface-container-high border border-outline-variant font-label text-label-md text-on-surface-variant hover:text-on-surface">OFF</button>
+          </div>
+        </section>
+
+        <!-- PALET CEPAT -->
+        <section class="flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">PALET CEPAT</h2>
+          <div class="grid grid-cols-8 gap-1.5">
+            <button type="button" aria-label="Hitam" class="aspect-square rounded-sm bg-surface-container-lowest border border-outline-variant"></button>
+            <button type="button" aria-label="Putih" class="aspect-square rounded-sm bg-on-surface border border-outline-variant"></button>
+            <button type="button" aria-label="Merah" class="aspect-square rounded-sm bg-error border-2 border-on-primary-container ring-1 ring-cyan-pulse"></button>
+            <button type="button" aria-label="Oranye" class="aspect-square rounded-sm bg-tertiary border border-outline-variant"></button>
+            <button type="button" aria-label="Kuning" class="aspect-square rounded-sm bg-tertiary-container border border-outline-variant"></button>
+            <button type="button" aria-label="Hijau" class="aspect-square rounded-sm bg-signal-on border border-outline-variant"></button>
+            <button type="button" aria-label="Cyan" class="aspect-square rounded-sm bg-cyan-pulse border border-outline-variant"></button>
+            <button type="button" aria-label="Biru" class="aspect-square rounded-sm bg-primary-container border border-outline-variant"></button>
+            <button type="button" aria-label="Abu" class="aspect-square rounded-sm bg-outline border border-outline-variant"></button>
+            <button type="button" aria-label="Merah Tua" class="aspect-square rounded-sm bg-error-container border border-outline-variant"></button>
+            <button type="button" aria-label="Violet" class="aspect-square rounded-sm bg-primary border border-outline-variant"></button>
+            <button type="button" aria-label="Peach" class="aspect-square rounded-sm bg-on-error-container border border-outline-variant"></button>
+            <button type="button" aria-label="Indigo" class="aspect-square rounded-sm bg-secondary-container border border-outline-variant"></button>
+            <button type="button" aria-label="Lavender" class="aspect-square rounded-sm bg-secondary border border-outline-variant"></button>
+            <button type="button" aria-label="Emerald" class="aspect-square rounded-sm bg-on-signal-on-container border border-outline-variant"></button>
+            <button type="button" aria-label="Forest" class="aspect-square rounded-sm bg-signal-on-container border border-outline-variant"></button>
+          </div>
+        </section>
+
+        <!-- KONTROL PANEL -->
+        <section class="flex flex-col gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">KONTROL PANEL</h2>
+          <label class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Brightness</span>
+              <span id="editor-brightness" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-cyan-pulse tabular-nums">75%</span>
+            </div>
+            <input type="range" min="0" max="100" value="75" oninput="document.getElementById(&#39;editor-brightness&#39;).textContent=this.value+&#39;%&#39;" class="w-full h-2 bg-surface-container-lowest rounded-full appearance-none cursor-pointer accent-primary-container border border-outline-variant">
+          </label>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" class="py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-md border border-primary/40 hover:bg-primary-container/90">Kirim PNG</button>
+            <button type="button" class="py-gutter-sm rounded bg-signal-on-container text-on-signal-on-container font-label text-label-md border border-signal-on/40 hover:bg-signal-on-container/80">Kirim GIF</button>
+          </div>
+          <div class="flex items-center justify-between bg-surface-container-lowest border border-outline-variant rounded px-gutter-md py-gutter-xs">
+            <span id="coord-readout" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-cyan-pulse tabular-nums">x: 2, y: 0</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Frame 1 (1/1)</span>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center: 16x16 Recessed LED Pixel Matrix Bay -->
+      <section class="lg:col-span-6 bg-surface-container-low/55 backdrop-blur-xl border border-on-surface/15 border-t-on-surface/25 shadow-lg rounded-lg p-gutter-lg flex flex-col items-center justify-center">
+        <div class="w-full max-w-lg bg-surface-container-lowest/75 backdrop-blur-md border border-on-surface/15 rounded-lg p-gutter-md">
+          <!-- Top Axis 1-16 -->
+          <div class="grid grid-cols-16 gap-0.5 px-6 pb-1.5 text-center" style="grid-template-columns: repeat(16, minmax(0, 1fr));">
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">1</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">2</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">3</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">4</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">5</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">6</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">7</span><span class="font-mono text-mono-sm text-cyan-pulse tabular-nums">8</span><span class="font-mono text-mono-sm text-cyan-pulse tabular-nums">9</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">10</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">11</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">12</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">13</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">14</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">15</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">16</span>
+          </div>
+
+          <div class="flex items-stretch gap-1.5">
+            <!-- Left Axis 1-16 -->
+            <div class="flex flex-col justify-between py-0.5 w-4 text-right">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">1</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">4</span><span class="font-mono text-mono-sm text-cyan-pulse tabular-nums">8</span><span class="font-mono text-mono-sm text-cyan-pulse tabular-nums">9</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">12</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">16</span>
+            </div>
+
+            <!-- 16x16 Interactive LED Grid -->
+            <div id="led-matrix-grid" class="relative flex-1 aspect-square bg-background border border-outline-variant rounded-sm p-1 grid gap-0.5" style="grid-template-columns: repeat(16, minmax(0, 1fr));">
+              <!-- Center Crosshair Guides -->
+              <div class="pointer-events-none absolute inset-y-1 left-1/2 border-l border-dashed border-cyan-pulse/40"></div>
+              <div class="pointer-events-none absolute inset-x-1 top-1/2 border-t border-dashed border-cyan-pulse/40"></div>
+            </div>
+
+            <!-- Right Axis 1-16 -->
+            <div class="flex flex-col justify-between py-0.5 w-4 text-left">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">1</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">4</span><span class="font-mono text-mono-sm text-cyan-pulse tabular-nums">8</span><span class="font-mono text-mono-sm text-cyan-pulse tabular-nums">9</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">12</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">16</span>
+            </div>
+          </div>
+
+          <!-- Bottom Axis 1-16 -->
+          <div class="grid gap-0.5 px-6 pt-1.5 text-center" style="grid-template-columns: repeat(16, minmax(0, 1fr));">
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">1</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">2</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">3</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">4</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">5</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">6</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">7</span><span class="font-mono text-mono-sm text-cyan-pulse tabular-nums">8</span><span class="font-mono text-mono-sm text-cyan-pulse tabular-nums">9</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">10</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">11</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">12</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">13</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">14</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">15</span><span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">16</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Dock: Timeline Frame, Teks Berjalan, AI Prompt -->
+      <aside class="lg:col-span-3 bg-surface-container-low/55 backdrop-blur-xl border border-on-surface/15 border-t-on-surface/25 shadow-lg rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- TIMELINE FRAME -->
+        <section class="flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">TIMELINE FRAME</h2>
+          <div class="grid grid-cols-5 gap-gutter-xs">
+            <button type="button" aria-label="Frame Sebelumnya" class="col-span-1 h-9 rounded bg-surface-container-high border border-outline-variant text-on-surface flex items-center justify-center"><span class="material-symbols-outlined text-title-md">skip_previous</span></button>
+            <button type="button" class="col-span-3 h-9 rounded bg-primary-container text-on-primary-container border border-primary/40 flex items-center justify-center gap-gutter-xs font-label text-label-md">
+              <span class="material-symbols-outlined text-title-md">pause</span>
+              <span>Pause</span>
+            </button>
+            <button type="button" aria-label="Frame Berikutnya" class="col-span-1 h-9 rounded bg-surface-container-high border border-outline-variant text-on-surface flex items-center justify-center"><span class="material-symbols-outlined text-title-md">skip_next</span></button>
+          </div>
+
+          <label class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">FPS</span>
+            <input type="range" min="1" max="24" value="2" oninput="document.getElementById(&#39;fps-val&#39;).textContent=this.value+&#39; FPS&#39;" class="flex-1 h-2 bg-surface-container-lowest rounded-full appearance-none cursor-pointer accent-primary-container border border-outline-variant">
+            <span id="fps-val" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-cyan-pulse tabular-nums">2 FPS</span>
+          </label>
+
+          <div class="flex items-center gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Hold (ms)</span>
+            <input type="text" value="100" aria-label="Hold milidetik" class="w-16 bg-surface-container-lowest border border-outline-variant rounded px-gutter-xs py-1 font-mono text-mono-sm text-on-surface text-center tabular-nums">
+            <button type="button" class="px-gutter-xs py-1 rounded bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant">2×</button>
+            <button type="button" class="px-gutter-xs py-1 rounded bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant">5×</button>
+            <button type="button" class="px-gutter-xs py-1 rounded bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant">1200</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <button type="button" class="px-gutter-sm py-1 rounded bg-signal-on-container text-on-signal-on-container border border-signal-on/30 font-label text-label-md">+ Frame</button>
+            <button type="button" class="px-gutter-sm py-1 rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-md">Duplikat</button>
+            <button type="button" aria-label="Pindah Kiri" class="px-gutter-xs py-1 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">←</button>
+            <button type="button" aria-label="Pindah Kanan" class="px-gutter-xs py-1 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">→</button>
+            <button type="button" aria-label="Tukar" class="px-gutter-xs py-1 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant font-mono text-mono-sm">⇄</button>
+            <button type="button" class="px-gutter-sm py-1 rounded bg-error-container text-on-error-container border border-error/30 font-label text-label-md">Hapus</button>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <div class="bg-surface-container border border-primary/60 ring-1 ring-primary/30 rounded-md p-gutter-xs flex flex-col items-center gap-1 w-20">
+              <div class="w-14 h-14 bg-surface-container-lowest rounded-sm border border-outline-variant"></div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">#1 • 100ms</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- TEKS BERJALAN -->
+        <section class="flex flex-col gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">TEKS BERJALAN</h2>
+          <input type="text" value="NEW YEAR" aria-label="Teks Berjalan" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-gutter-md py-gutter-xs font-mono text-mono-md text-on-surface focus:border-cyan-pulse focus-visible:ring-2 focus-visible:ring-cyan-pulse focus:outline-none">
+          <div class="flex items-center gap-gutter-xs">
+            <select aria-label="Arah Scroll" class="flex-1 min-w-0 bg-surface-container-lowest border border-outline-variant rounded px-gutter-sm py-gutter-xs font-body text-body-sm text-on-surface focus:border-cyan-pulse focus-visible:ring-2 focus-visible:ring-cyan-pulse focus:outline-none">
+              <option>Scroll Kanan → Kiri</option>
+              <option>Scroll Kiri → Kanan</option>
+            </select>
+            <span class="w-7 h-7 rounded bg-cyan-pulse border border-outline-variant shrink-0"></span>
+            <button type="button" class="px-gutter-md py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-md border border-primary/40">Buat</button>
+          </div>
+        </section>
+
+        <!-- AI PROMPT (FRAME / ANIMASI) -->
+        <section class="flex flex-col gap-gutter-sm border-t border-outline-variant pt-gutter-md">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">AI PROMPT (FRAME / ANIMASI)</h2>
+          <textarea rows="2" placeholder="Contoh: hati merah berdetak di tengah latar hitam" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-cyan-pulse focus-visible:ring-2 focus-visible:ring-cyan-pulse focus:outline-none"></textarea>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Jumlah Frame</span>
+              <input type="text" value="20" class="w-12 bg-surface-container-lowest border border-outline-variant rounded px-gutter-xs py-1 font-mono text-mono-sm text-on-surface text-center tabular-nums">
+            </label>
+            <label class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Durasi (ms)</span>
+              <input type="text" value="150" class="w-12 bg-surface-container-lowest border border-outline-variant rounded px-gutter-xs py-1 font-mono text-mono-sm text-on-surface text-center tabular-nums">
+            </label>
+          </div>
+          <button type="button" class="w-full py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg border border-primary/30 border-t-primary/60 hover:bg-primary-container/90">Buat dengan AI</button>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-outline-variant py-gutter-md px-gutter-xl text-center">
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+        © 2026 <span class="text-on-surface">nurhidayatdev</span> · PixelMatrix Studio
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var grid = document.getElementById('led-matrix-grid');
+      var coord = document.getElementById('coord-readout');
+      for (var y = 0; y < 16; y++) {
+        for (var x = 0; x < 16; x++) {
+          var cell = document.createElement('button');
+          cell.type = 'button';
+          cell.setAttribute('aria-label', 'Piksel ' + (x + 1) + ',' + (y + 1));
+          cell.className = 'bg-surface-container-low hover:bg-surface-bright rounded-sm border border-outline-variant/40 transition-colors duration-key-press';
+          (function (cx, cy, el) {
+            el.addEventListener('mouseenter', function () {
+              coord.textContent = 'x: ' + cx + ', y: ' + cy;
+            });
+            el.addEventListener('click', function () {
+              el.classList.toggle('bg-error');
+              el.classList.toggle('bg-surface-container-low');
+            });
+          })(x, y, cell);
+          grid.appendChild(cell);
+        }
+      }
+    })();
+  </script>
+
+
+</body></html>

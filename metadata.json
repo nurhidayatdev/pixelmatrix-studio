@@ -1,0 +1,8 @@
+{
+  "name": "PixelMatrix Studio",
+  "description": "Kontrol dan Editor Animasi Panel LED iDotMatrix 16x16",
+  "requestFramePermissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
