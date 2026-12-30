@@ -2189,6 +2189,7 @@ function switchHomePanel(key) {
 }
 
 document.querySelectorAll(".home-menu-tile").forEach(btn => {
+  if (!btn.dataset.hpanel) return;
   btn.onclick = () => {
     switchHomePanel(btn.dataset.hpanel);
     if (window.innerWidth <= 640) $("homeView").classList.add("mobile-panel-open");
@@ -3030,6 +3031,40 @@ $("wbBright").onchange = () => {
     document.fonts.ready.then(syncHomeStage).catch(() => {});
   }
   syncHomeStage();
+})();
+
+// Menu Fitur hide/unhide toggle (default shows 9 modes; expanding keeps 3-row height with scrollbar)
+(function initHomeMenuMoreToggle() {
+  const grid = $("homeMenuGrid");
+  const btn = $("btnToggleMoreModes");
+  if (!grid || !btn) return;
+  const extraCount = grid.querySelectorAll(".extra-mode").length;
+  const lbl = btn.querySelector(".more-lbl");
+
+  function setExpanded(expand) {
+    if (expand) {
+      const h = grid.getBoundingClientRect().height;
+      if (h > 100) grid.style.setProperty("--menu-grid-h", Math.round(h) + "px");
+      grid.classList.add("is-expanded");
+      btn.classList.add("is-expanded");
+      btn.setAttribute("aria-expanded", "true");
+      btn.title = "Sembunyikan mode tambahan";
+      if (lbl) lbl.textContent = "Sembunyikan";
+      requestAnimationFrame(() => {
+        grid.scrollTo({ top: grid.scrollHeight, behavior: "smooth" });
+      });
+    } else {
+      grid.scrollTop = 0;
+      grid.classList.remove("is-expanded");
+      grid.style.removeProperty("--menu-grid-h");
+      btn.classList.remove("is-expanded");
+      btn.setAttribute("aria-expanded", "false");
+      btn.title = "Tampilkan mode lainnya";
+      if (lbl) lbl.textContent = `Tampilkan lainnya (${extraCount})`;
+    }
+  }
+
+  btn.onclick = () => setExpanded(!grid.classList.contains("is-expanded"));
 })();
 
 renderHomePresets();
