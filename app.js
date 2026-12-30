@@ -1955,12 +1955,72 @@ function animateThumb(thumb, frames, fallbackFps = 10) {
   tick();
 }
 
+function stopAllHomeLiveModes() {
+  if (typeof swTimer !== "undefined" && swTimer) {
+    clearInterval(swTimer);
+    swTimer = null;
+  }
+  if (typeof swElapsed !== "undefined") swElapsed = 0;
+  if (typeof swStartAt !== "undefined") swStartAt = 0;
+  if (typeof swLastLedSec !== "undefined") swLastLedSec = "";
+  if ($("swDisplay")) $("swDisplay").textContent = "00:00.0";
+  if ($("btnSwStart")) $("btnSwStart").textContent = "Mulai";
+
+  if (typeof cdTimer !== "undefined" && cdTimer) {
+    clearInterval(cdTimer);
+    cdTimer = null;
+  }
+  if ($("cdMin") && $("cdSec") && typeof cdRemaining !== "undefined") {
+    const m = Math.max(0, parseInt($("cdMin").value, 10) || 0);
+    const s = Math.max(0, Math.min(59, parseInt($("cdSec").value, 10) || 0));
+    cdRemaining = m * 60 + s;
+    if ($("cdDisplay") && typeof fmtCd === "function") {
+      $("cdDisplay").textContent = fmtCd(cdRemaining);
+    }
+  }
+  if ($("btnCdStart")) $("btnCdStart").textContent = "Mulai";
+
+  if (typeof scoreSendTimer !== "undefined" && scoreSendTimer) {
+    clearTimeout(scoreSendTimer);
+    scoreSendTimer = null;
+  }
+  if (typeof alarmStopTimer !== "undefined" && alarmStopTimer) {
+    clearTimeout(alarmStopTimer);
+    alarmStopTimer = null;
+  }
+  if (typeof clockModeActive !== "undefined") {
+    clockModeActive = false;
+  }
+}
+
+function closeHomeFeaturePanels() {
+  clearHomeThumbTimers();
+  if (typeof selectedLibItem !== "undefined") selectedLibItem = null;
+  if ($("homeLibSelectedName")) $("homeLibSelectedName").textContent = "";
+  if ($("btnLibEdit")) $("btnLibEdit").disabled = true;
+  if ($("btnLibDelete")) $("btnLibDelete").disabled = true;
+  document.querySelectorAll(".home-menu-tile").forEach(btn => btn.classList.remove("active"));
+  document.querySelectorAll(".home-subpanel").forEach(p => p.classList.remove("active"));
+  if ($("hp-welcome")) $("hp-welcome").classList.add("active");
+  if ($("homeView")) $("homeView").classList.remove("mobile-panel-open");
+}
+
 function showView(mode) {
   const isEditor = mode === "editor";
+  if (isEditor) {
+    stopAllHomeLiveModes();
+    closeHomeFeaturePanels();
+  } else if (state.playing) {
+    stopPlay();
+  }
   $("homeView").style.display = isEditor ? "none" : "flex";
   $("editorView").style.display = isEditor ? "block" : "none";
-  if (isEditor) clearHomeThumbTimers();
-  else renderHomePresets();
+  if (!isEditor && $("hp-library") && $("hp-library").classList.contains("active")) {
+    renderHomePresets();
+  }
+  if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+    window.scrollTo(0, 0);
+  }
 }
 
 let homeTab = "anim";
@@ -2477,7 +2537,9 @@ setInterval(() => {
         lastAlarmTriggered = cur;
         toast(`ALARM ${cur}${a.label ? " — " + a.label : ""}`);
         if (state.webWriteChar) $("btnWbPowOn").click();
-        triggerAlarmDisplay(a);
+        if ($("editorView") && $("editorView").style.display === "none") {
+          triggerAlarmDisplay(a);
+        }
       }
     });
   }
@@ -2495,6 +2557,7 @@ setInterval(() => {
 // Helper: kirim tampilan MM:SS ke LED (untuk Stopwatch & Countdown)
 function sendTimerFrameToLed(mmStr, ssStr, color = "#38bdf8") {
   if (!state.webWriteChar) return;
+  if ($("editorView") && $("editorView").style.display !== "none") return;
   if (alarmStopTimer) { clearTimeout(alarmStopTimer); alarmStopTimer = null; }
   clockModeActive = false;
   const sz = 16;
@@ -2628,8 +2691,6 @@ function buildScoreboardFrame(a, b) {
   drawDigit(sa[0], 1, 2, "#38bdf8");
   drawDigit(sa[1], 6, 2, "#38bdf8");
   drawDigit(sa[2], 11, 2, "#38bdf8");
-  // Subtle divider line between A and B
-  for (let x = 2; x < sz - 2; x++) grid[7][x] = "#27272a";
   // Bottom: Team B (3 digits, merah)
   drawDigit(sb[0], 1, 9, "#f87171");
   drawDigit(sb[1], 6, 9, "#f87171");
@@ -2637,6 +2698,7 @@ function buildScoreboardFrame(a, b) {
   return grid;
 }
 function sendScoreToLed(showToast = false) {
+  if ($("editorView") && $("editorView").style.display !== "none") return;
   clockModeActive = false;
   if (alarmStopTimer) { clearTimeout(alarmStopTimer); alarmStopTimer = null; }
   const sa = fmtScore3(sA), sb = fmtScore3(sB);
@@ -2693,7 +2755,7 @@ renderCustomPresetOptions = function(selectedKey = "") {
 
 // Home buttons delegate directly to existing Bluetooth handlers
 $("btnOpenEditor").onclick = () => {
-  clockModeActive = false;
+  stopAllHomeLiveModes();
   state.frames = [{ name: "Frame 1", duration: 100, pixels: Array.from({ length: state.size }, () => Array(state.size).fill("#000000")) }];
   state.current = 0;
   $("presetSelect").value = "";
