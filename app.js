@@ -222,10 +222,16 @@ function renderCanvas() {
   const pxSize = sz === 16 ? 28 : 14;
   const gridTotal = sz * pxSize;
   const total = RULER + gridTotal + RULER;
-  if (canvas.width !== total || canvas.height !== total) {
-    canvas.width = total;
-    canvas.height = total;
+  const dpr = Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
+  const targetW = Math.round(total * dpr);
+  const targetH = Math.round(total * dpr);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
   }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+
   const showGrid = $("chkGrid").checked;
   const ledRound = $("chkLedRound").checked;
   const onion = $("chkOnion").checked;
@@ -237,22 +243,22 @@ function renderCanvas() {
   ctx.fillStyle = isLight ? "#F0ECF9" : "#0B0B12";
   ctx.fillRect(0, 0, total, total);
 
-  // Draw row & column numbers (1..sz) on all 4 sides
+  // Draw crisp row & column numbers (1..sz) on all 4 sides
   ctx.save();
-  ctx.font = sz === 16 ? '700 10px "Space Mono", ui-monospace, Consolas, monospace' : '700 8px "Space Mono", ui-monospace, Consolas, monospace';
+  ctx.font = sz === 16 ? '700 10.5px "Space Mono", ui-monospace, Consolas, monospace' : '700 8.5px "Space Mono", ui-monospace, Consolas, monospace';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const midA = sz / 2 - 1;
   const midB = sz / 2;
   for (let i = 0; i < sz; i++) {
     const label = String(i + 1);
-    const pos = RULER + i * pxSize + pxSize / 2;
+    const pos = Math.round(RULER + i * pxSize + pxSize / 2);
     const isMid = i === midA || i === midB;
-    ctx.fillStyle = isMid ? (isLight ? "#006780" : "#22D3EE") : (isLight ? "#474555" : "#A8A5BC");
-    ctx.fillText(label, pos, RULER / 2);
-    ctx.fillText(label, pos, RULER + gridTotal + RULER / 2);
-    ctx.fillText(label, RULER / 2, pos);
-    ctx.fillText(label, RULER + gridTotal + RULER / 2, pos);
+    ctx.fillStyle = isMid ? (isLight ? "#006780" : "#22D3EE") : (isLight ? "#3E3B4E" : "#B8B5CC");
+    ctx.fillText(label, pos, Math.round(RULER / 2));
+    ctx.fillText(label, pos, Math.round(RULER + gridTotal + RULER / 2));
+    ctx.fillText(label, Math.round(RULER / 2), pos);
+    ctx.fillText(label, Math.round(RULER + gridTotal + RULER / 2), pos);
   }
   ctx.restore();
 
@@ -348,7 +354,7 @@ function renderCanvas() {
     }
   }
 
-  $("frameNamePill").textContent = `${activeFrame().name || "Frame " + (state.current+1)} (${state.current+1}/${state.frames.length})`;
+  if ($("frameNamePill")) $("frameNamePill").textContent = `${activeFrame().name || "Frame " + (state.current+1)} (${state.current+1}/${state.frames.length})`;
   $("frameDurInput").value = activeFrame().duration;
   const totalMs = state.frames.reduce((s, f) => s + (f.duration || 100), 0);
   $("previewInfo").textContent = `${state.frames.length} frame`;
@@ -399,8 +405,9 @@ function getGridCoord(evt) {
   const sz = state.size;
   const RULER = 22;
   const pxSize = sz === 16 ? 28 : 14;
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
+  const total = RULER + sz * pxSize + RULER;
+  const scaleX = total / rect.width;
+  const scaleY = total / rect.height;
   const cx = (evt.clientX - rect.left) * scaleX - RULER;
   const cy = (evt.clientY - rect.top) * scaleY - RULER;
   const x = Math.floor(cx / pxSize);
@@ -517,7 +524,7 @@ canvas.addEventListener("pointerdown", evt => {
 
 canvas.addEventListener("pointermove", evt => {
   const [x, y] = getGridCoord(evt);
-  $("coordPill").textContent = `x: ${x}, y: ${y}`;
+  if ($("coordPill")) $("coordPill").textContent = `x: ${x}, y: ${y}`;
   if (!state.isDrawing) return;
 
   if (state.tool === "pencil" || state.tool === "eraser") {
@@ -587,7 +594,7 @@ $("btnBlack").onclick = () => setColor("#000000");
 function selectTool(tool) {
   state.tool = tool;
   const names = { pencil:"Pensil", eraser:"Hapus", fill:"Fill Bucket", eyedrop:"Pipet", line:"Garis", rect:"Kotak", circle:"Lingkaran" };
-  $("toolPill").textContent = names[tool] || tool;
+  if ($("toolPill")) $("toolPill").textContent = names[tool] || tool;
   document.querySelectorAll("#toolGrid [data-tool]").forEach(b => b.classList.toggle("active", b.dataset.tool === tool));
 }
 document.querySelectorAll("#toolGrid [data-tool]").forEach(btn => {
@@ -2184,11 +2191,16 @@ function switchHomePanel(key) {
 document.querySelectorAll(".home-menu-tile").forEach(btn => {
   btn.onclick = () => {
     switchHomePanel(btn.dataset.hpanel);
-    if (window.innerWidth <= 820) $("homeView").classList.add("mobile-panel-open");
+    if (window.innerWidth <= 640) $("homeView").classList.add("mobile-panel-open");
   };
 });
 if ($("btnHomeMobileBack")) {
-  $("btnHomeMobileBack").onclick = () => $("homeView").classList.remove("mobile-panel-open");
+  $("btnHomeMobileBack").onclick = () => {
+    $("homeView").classList.remove("mobile-panel-open");
+    document.querySelectorAll(".home-menu-tile").forEach(btn => btn.classList.remove("active"));
+    document.querySelectorAll(".home-subpanel").forEach(p => p.classList.remove("active"));
+    if ($("hp-welcome")) $("hp-welcome").classList.add("active");
+  };
 }
 
 // Teks panel
@@ -2653,7 +2665,7 @@ $("btnScoreBMinus").onclick = () => { sB = Math.max(0, sB - 1); renderScores(); 
 $("btnScoreReset").onclick = () => { sA = 0; sB = 0; renderScores(); };
 $("btnScoreSend").onclick = () => sendScoreToLed(true);
 
-// Mirror BLE badge to Home view
+// Mirror BLE badge to Home view & Connect Deck Key
 const _origSetBleBadge = setBleBadge;
 setBleBadge = function(connected, label) {
   _origSetBleBadge(connected, label);
@@ -2661,6 +2673,12 @@ setBleBadge = function(connected, label) {
   const txt = $("homeBtText");
   if (dot) dot.classList.toggle("on", connected);
   if (txt) txt.textContent = label || (connected ? "Terhubung" : "Belum Terhubung");
+  const btnC = $("btnHomeConnect");
+  const cLbl = $("homeConnectLabel");
+  const cSub = $("homeConnectSub");
+  if (btnC) btnC.classList.toggle("is-connected", !!connected);
+  if (cLbl) cLbl.textContent = connected ? "TERHUBUNG" : "HUBUNGKAN";
+  if (cSub) cSub.textContent = connected ? "GANTI PANEL" : "BLUETOOTH";
 };
 
 // Re-render home presets whenever preset list refreshes
@@ -2681,27 +2699,52 @@ $("btnOpenEditor").onclick = () => {
 };
 $("btnBackHome").onclick = () => showView("home");
 if ($("editorBrandHome")) $("editorBrandHome").onclick = () => showView("home");
-$("btnHomeConnect").onclick = () => $("btnWebConnect").click();
-$("btnHomeDisconnect").onclick = () => $("btnWebDisconnect").click();
-$("btnHomeOn").onclick = () => $("btnWbPowOn").click();
-$("btnHomeOff").onclick = () => $("btnWbPowOff").click();
+if ($("btnHomeConnect")) $("btnHomeConnect").onclick = () => $("btnWebConnect").click();
+if ($("btnHomeDisconnect")) $("btnHomeDisconnect").onclick = () => $("btnWebDisconnect").click();
+if ($("btnHomeOn")) $("btnHomeOn").onclick = () => $("btnWbPowOn").click();
+if ($("btnHomeOff")) $("btnHomeOff").onclick = () => $("btnWbPowOff").click();
+
+let homePowerIsOn = false;
+function syncHomePowerBtn(isOn) {
+  homePowerIsOn = !!isOn;
+  const btn = $("btnHomePowerToggle");
+  const lbl = $("homePowerLabel");
+  const sub = $("homePowerSub");
+  if (!btn) return;
+  btn.classList.toggle("is-on", homePowerIsOn);
+  btn.classList.toggle("is-off", !homePowerIsOn);
+  btn.setAttribute("aria-pressed", String(homePowerIsOn));
+  if (lbl) lbl.textContent = homePowerIsOn ? "ON" : "OFF";
+  if (sub) sub.textContent = homePowerIsOn ? "TAP UNTUK OFF" : "TAP UNTUK ON";
+}
+if ($("btnHomePowerToggle")) {
+  syncHomePowerBtn(false);
+  $("btnHomePowerToggle").onclick = () => {
+    const next = !homePowerIsOn;
+    syncHomePowerBtn(next);
+    if (next) $("btnWbPowOn").click();
+    else $("btnWbPowOff").click();
+  };
+}
 let homeBrightTimer = null;
-$("homeBright").oninput = (e) => {
-  $("homeBrightVal").textContent = e.target.value + "%";
-  $("wbBright").value = e.target.value;
-  if (homeBrightTimer) clearTimeout(homeBrightTimer);
-  homeBrightTimer = setTimeout(() => {
+if ($("homeBright")) {
+  $("homeBright").oninput = (e) => {
+    if ($("homeBrightVal")) $("homeBrightVal").textContent = e.target.value + "%";
+    $("wbBright").value = e.target.value;
+    if (homeBrightTimer) clearTimeout(homeBrightTimer);
+    homeBrightTimer = setTimeout(() => {
+      if (state.webWriteChar) $("btnWbSetBright").click();
+    }, 150);
+  };
+  $("homeBright").onchange = (e) => {
+    $("wbBright").value = e.target.value;
     if (state.webWriteChar) $("btnWbSetBright").click();
-  }, 150);
-};
-$("homeBright").onchange = (e) => {
-  $("wbBright").value = e.target.value;
-  if (state.webWriteChar) $("btnWbSetBright").click();
-};
+  };
+}
 let wbBrightTimer = null;
 $("wbBright").oninput = (e) => {
-  $("homeBright").value = e.target.value;
-  $("homeBrightVal").textContent = e.target.value + "%";
+  if ($("homeBright")) $("homeBright").value = e.target.value;
+  if ($("homeBrightVal")) $("homeBrightVal").textContent = e.target.value + "%";
   if (wbBrightTimer) clearTimeout(wbBrightTimer);
   wbBrightTimer = setTimeout(() => {
     if (state.webWriteChar) $("btnWbSetBright").click();
@@ -2711,25 +2754,282 @@ $("wbBright").onchange = () => {
   if (state.webWriteChar) $("btnWbSetBright").click();
 };
 
-// Build decorative 16x5 pixel-art matrix banner
-(function buildHomeBanner() {
-  const el = $("homeBannerArt");
-  if (!el) return;
-  const rows = [
-    "..RR..BB..GG..YY",
-    ".RRRR.BB.GGGG.YY",
-    "RR..RRBBGG..GGYY",
-    ".RRRR.BB.GGGG.YY",
-    "..RR..BB..GG..YY"
-  ];
-  const map = { R: "#EA4335", B: "#4285F4", G: "#34A853", Y: "#FBBC05" };
-  rows.forEach(r => {
-    for (const ch of r) {
-      const s = document.createElement("span");
-      if (map[ch]) s.style.background = map[ch];
-      el.appendChild(s);
+// Creative Pixel Matrix LED Welcome Animation (large screens idle state)
+(function initWelcomePixelAnimation() {
+  const c = $("pixelWelcomeCanvas");
+  if (!c) return;
+  const cx = c.getContext("2d");
+  if (!cx) return;
+
+  const COLS = 64;
+  const ROWS = 24;
+  const CELL = 12;
+  const GAP = 2;
+  c.width = COLS * CELL;
+  c.height = ROWS * CELL;
+
+  // Crisp 4x6 pixel bitmap font for PIXELMATRIX / STUDIO
+  const GLYPHS = {
+    P: ["1110", "1001", "1001", "1110", "1000", "1000"],
+    I: ["1110", "0100", "0100", "0100", "0100", "1110"],
+    X: ["1001", "1001", "0110", "0110", "1001", "1001"],
+    E: ["1111", "1000", "1110", "1000", "1000", "1111"],
+    L: ["1000", "1000", "1000", "1000", "1000", "1111"],
+    M: ["1001", "1111", "1111", "1001", "1001", "1001"],
+    A: ["0110", "1001", "1001", "1111", "1001", "1001"],
+    T: ["1111", "0100", "0100", "0100", "0100", "0100"],
+    R: ["1110", "1001", "1001", "1110", "1010", "1001"],
+    S: ["0111", "1000", "0110", "0001", "0001", "1110"],
+    U: ["1001", "1001", "1001", "1001", "1001", "0110"],
+    D: ["1110", "1001", "1001", "1001", "1001", "1110"],
+    O: ["0110", "1001", "1001", "1001", "1001", "0110"],
+  };
+
+  // Build lit pixel map for both lines
+  const textMask = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+  const stampText = (text, startY) => {
+    const totalW = text.length * 5 - 1;
+    const startX = Math.floor((COLS - totalW) / 2);
+    for (let i = 0; i < text.length; i++) {
+      const g = GLYPHS[text[i]];
+      if (!g) continue;
+      for (let r = 0; r < g.length; r++) {
+        for (let col = 0; col < g[r].length; col++) {
+          if (g[r][col] === "1") {
+            const tx = startX + i * 5 + col;
+            const ty = startY + r;
+            if (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS) {
+              textMask[ty][tx] = true;
+            }
+          }
+        }
+      }
     }
+  };
+  stampText("PIXELMATRIX", 3);
+  stampText("STUDIO", 12);
+
+  // Subtle ambient background sparkles
+  const sparkles = Array.from({ length: 18 }, (_, i) => ({
+    x: (i * 19 + 7) % COLS,
+    y: (i * 11 + 3) % (ROWS - 3),
+    phase: i * 1.13,
+    hue: (i * 47) % 360,
+  }));
+
+  const palette = [
+    [34, 211, 238],  // cyan #22D3EE
+    [109, 93, 246],  // violet #6D5DF6
+    [198, 192, 255], // lavender #C6C0FF
+    [255, 107, 107], // coral #FF6B6B
+    [255, 183, 133], // amber #FFB785
+    [16, 185, 129],  // emerald #10B981
+  ];
+
+  const samplePalette = (t) => {
+    const n = palette.length;
+    const pos = ((t % 1) + 1) % 1 * n;
+    const i0 = Math.floor(pos) % n;
+    const i1 = (i0 + 1) % n;
+    const f = pos - Math.floor(pos);
+    return [
+      Math.round(palette[i0][0] + (palette[i1][0] - palette[i0][0]) * f),
+      Math.round(palette[i0][1] + (palette[i1][1] - palette[i0][1]) * f),
+      Math.round(palette[i0][2] + (palette[i1][2] - palette[i0][2]) * f),
+    ];
+  };
+
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const startTime = performance.now();
+  let lastDraw = 0;
+
+  function drawFrame(now) {
+    const elapsed = (now - startTime) / 1000;
+    const sweepX = reduceMotion ? COLS + 20 : Math.min(COLS + 20, elapsed * 36);
+    const size = CELL - GAP;
+    const rad = 2.2;
+
+    cx.fillStyle = "#08080D";
+    cx.fillRect(0, 0, c.width, c.height);
+
+    // Draw background matrix cells + lit text pixels
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const px = x * CELL + GAP / 2;
+        const py = y * CELL + GAP / 2;
+
+        if (textMask[y][x] && x <= sweepX) {
+          const wave = elapsed * 0.22 + x * 0.018 + y * 0.025;
+          const [r, g, b] = samplePalette(wave);
+          const leadingGlow = (!reduceMotion && Math.abs(x - sweepX) < 3) ? 1.35 : 1;
+          const rr = Math.min(255, Math.round(r * leadingGlow));
+          const gg = Math.min(255, Math.round(g * leadingGlow));
+          const bb = Math.min(255, Math.round(b * leadingGlow));
+          cx.fillStyle = `rgb(${rr},${gg},${bb})`;
+        } else if (y === ROWS - 2 && x >= 4 && x < COLS - 4) {
+          // Subtle bottom pulsing LED spectrum line
+          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 2.8 - x * 0.22);
+          if (pulse > 0.62) {
+            const [r, g, b] = samplePalette(elapsed * 0.18 + x * 0.02);
+            const alpha = (pulse - 0.62) / 0.38;
+            cx.fillStyle = `rgba(${r},${g},${b},${(0.25 + alpha * 0.65).toFixed(2)})`;
+          } else {
+            cx.fillStyle = "#141420";
+          }
+        } else {
+          cx.fillStyle = "#141420";
+        }
+
+        cx.beginPath();
+        if (cx.roundRect) {
+          cx.roundRect(px, py, size, size, rad);
+        } else {
+          cx.rect(px, py, size, size);
+        }
+        cx.fill();
+      }
+    }
+
+    // Draw subtle twinkling sparkles only on unlit pixels
+    if (!reduceMotion) {
+      for (const sp of sparkles) {
+        if (textMask[sp.y][sp.x]) continue;
+        const glow = Math.sin(elapsed * 1.9 + sp.phase);
+        if (glow > 0.65) {
+          const a = ((glow - 0.65) / 0.35) * 0.48;
+          cx.fillStyle = `hsla(${sp.hue}, 85%, 70%, ${a.toFixed(2)})`;
+          const px = sp.x * CELL + GAP / 2;
+          const py = sp.y * CELL + GAP / 2;
+          cx.beginPath();
+          if (cx.roundRect) {
+            cx.roundRect(px, py, size, size, rad);
+          } else {
+            cx.rect(px, py, size, size);
+          }
+          cx.fill();
+        }
+      }
+    }
+  }
+
+  function loop(now) {
+    const welcome = $("hp-welcome");
+    const home = $("homeView");
+    const isVisible = welcome && welcome.classList.contains("active") && home && home.style.display !== "none";
+    if (isVisible && now - lastDraw >= 45) {
+      lastDraw = now;
+      drawFrame(now);
+    }
+    if (!reduceMotion) requestAnimationFrame(loop);
+  }
+
+  drawFrame(performance.now());
+  if (!reduceMotion) requestAnimationFrame(loop);
+})();
+
+// Large-screen Editor panel height sync (matches canvas bezel) + collapsible section toggles
+(function initEditorPanelSyncAndToggles() {
+  const workspace = document.querySelector("#editorView .workspace");
+  const bezel = document.querySelector("#editorView .bezel");
+  const editorView = $("editorView");
+  const isLarge = () => window.innerWidth >= 1121;
+
+  function syncPanelHeight() {
+    if (!workspace || !bezel) return;
+    if (!isLarge()) {
+      workspace.style.removeProperty("--canvas-panel-h");
+      return;
+    }
+    const h = bezel.getBoundingClientRect().height;
+    if (h > 200) {
+      workspace.style.setProperty("--canvas-panel-h", Math.round(h) + "px");
+    }
+  }
+
+  if (bezel && typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(syncPanelHeight).observe(bezel);
+  }
+  if (editorView && typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => requestAnimationFrame(syncPanelHeight))
+      .observe(editorView, { attributes: true, attributeFilter: ["style"] });
+  }
+  window.addEventListener("resize", syncPanelHeight);
+  syncPanelHeight();
+
+  const sections = [
+    { btn: $("btnToggleTransform"), body: $("transformSectionBody"), key: "pm_hide_transform" },
+    { btn: $("btnToggleAiPrompt"),  body: $("aiPromptSectionBody"),  key: "pm_hide_ai" }
+  ];
+
+  function applySectionState(sec, collapsed) {
+    if (!sec.btn || !sec.body) return;
+    sec.body.classList.toggle("is-collapsed", collapsed);
+    sec.btn.classList.toggle("is-collapsed", collapsed);
+    sec.btn.setAttribute("aria-expanded", String(!collapsed));
+    sec.btn.title = collapsed ? "Tampilkan bagian" : "Sembunyikan bagian";
+  }
+
+  function loadInitialState() {
+    sections.forEach(sec => {
+      if (!sec.btn || !sec.body) return;
+      let saved = null;
+      try { saved = localStorage.getItem(sec.key); } catch {}
+      const collapsed = saved !== null ? saved === "1" : isLarge();
+      applySectionState(sec, collapsed);
+    });
+  }
+
+  sections.forEach(sec => {
+    if (!sec.btn || !sec.body) return;
+    sec.btn.onclick = () => {
+      const next = !sec.body.classList.contains("is-collapsed");
+      applySectionState(sec, next);
+      try { localStorage.setItem(sec.key, next ? "1" : "0"); } catch {}
+    };
   });
+
+  window.addEventListener("resize", () => {
+    sections.forEach(sec => {
+      let saved = null;
+      try { saved = localStorage.getItem(sec.key); } catch {}
+      if (saved === null) applySectionState(sec, isLarge());
+    });
+  });
+
+  loadInitialState();
+})();
+
+// Keep Home right stage container matched to left .home-deck height on desktop & tablet landscape
+(function initHomeStageSync() {
+  const homeBody = document.querySelector("#homeView .home-body");
+  const homeDeck = document.querySelector("#homeView .home-deck");
+  const homeView = $("homeView");
+  const isSideBySide = () => window.innerWidth >= 821;
+
+  function syncHomeStage() {
+    if (!homeBody || !homeDeck) return;
+    if (!isSideBySide()) {
+      homeBody.style.removeProperty("--home-deck-h");
+      return;
+    }
+    const h = homeDeck.getBoundingClientRect().height;
+    if (h > 200) {
+      homeBody.style.setProperty("--home-deck-h", Math.round(h) + "px");
+    }
+  }
+
+  if (homeDeck && typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(syncHomeStage).observe(homeDeck);
+  }
+  if (homeView && typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => requestAnimationFrame(syncHomeStage))
+      .observe(homeView, { attributes: true, attributeFilter: ["style"] });
+  }
+  window.addEventListener("resize", syncHomeStage);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncHomeStage).catch(() => {});
+  }
+  syncHomeStage();
 })();
 
 renderHomePresets();

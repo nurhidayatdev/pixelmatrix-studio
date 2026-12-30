@@ -49,16 +49,11 @@
         </div>
         <div>
           <h1>PixelMatrix Studio</h1>
-          <div class="sub">Kontrol Panel LED iDotMatrix</div>
+          <div class="sub sub-status"><span class="dot" id="homeBtDot"></span><span id="homeBtText">Belum Terhubung</span></div>
         </div>
       </div>
 
-      <div class="banner-well" aria-hidden="true">
-        <div class="home-banner-art" id="homeBannerArt"></div>
-      </div>
-
       <div class="header-right">
-        <span class="pill bt-pill"><span class="dot" id="homeBtDot"></span> <span id="homeBtText">Belum Terhubung</span></span>
         <button type="button" id="btnThemeToggleHome" class="icon-toggle-btn" title="Ganti ke Light Mode" aria-label="Ganti tema">
           <svg class="ico ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
           <svg class="ico ico-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -75,22 +70,26 @@
           <span>Kontrol Perangkat</span>
           <span class="mono-cyan">BLE 5.0</span>
         </div>
-        <div class="connect-row">
-          <button id="btnHomeConnect" class="primary" style="flex:1">Hubungkan IDM-*</button>
-          <button id="btnHomeDisconnect" class="danger">Putus</button>
-        </div>
-        <div class="home-power-row">
-          <button id="btnHomeOn" class="success"><span class="btn-dot on"></span><span>ON</span></button>
-          <button id="btnHomeOff" class="danger"><span class="btn-dot off"></span><span>OFF</span></button>
-        </div>
-        <div class="field">
-          <div class="row-between">
-            <span class="label-secondary">Kecerahan</span>
-            <span id="homeBrightVal" class="mono-cyan">75%</span>
-          </div>
-          <div class="row">
-            <input type="range" id="homeBright" min="5" max="100" value="75" style="flex:1">
-          </div>
+        <div class="device-action-grid">
+          <button type="button" id="btnHomeConnect" class="deck-key deck-key-connect">
+            <span class="deck-key-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+            </span>
+            <span class="deck-key-text">
+              <span class="deck-key-label" id="homeConnectLabel">HUBUNGKAN</span>
+              <span class="deck-key-sub" id="homeConnectSub">BLUETOOTH</span>
+            </span>
+          </button>
+
+          <button type="button" id="btnHomePowerToggle" class="deck-key deck-key-power is-off" aria-pressed="false">
+            <span class="deck-key-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+            </span>
+            <span class="deck-key-text">
+              <span class="deck-key-label" id="homePowerLabel">OFF</span>
+              <span class="deck-key-sub" id="homePowerSub">TAP UNTUK ON</span>
+            </span>
+          </button>
         </div>
       </section>
 
@@ -104,7 +103,7 @@
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
             <span>Graffiti</span>
           </button>
-          <button class="home-menu-tile active" data-hpanel="anim">
+          <button class="home-menu-tile" data-hpanel="anim">
             <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
             <span>Animasi</span>
           </button>
@@ -142,8 +141,17 @@
 
     <section class="home-card home-stage">
       <button id="btnHomeMobileBack" class="sm">&larr; Kembali ke Beranda</button>
+
+      <!-- Default Welcome Pixel Animation (Desktop / Large Screens) -->
+      <div id="hp-welcome" class="home-subpanel active welcome-stage">
+        <div class="welcome-led-frame">
+          <canvas id="pixelWelcomeCanvas" width="768" height="288" aria-label="Animasi piksel PixelMatrix Studio"></canvas>
+        </div>
+        <p class="welcome-caption">Pilih mode pada Menu Fitur untuk mulai mengontrol panel LED.</p>
+      </div>
+
       <!-- Panel: Animasi / Gambar / Preset -->
-      <div id="hp-library" class="home-subpanel active">
+      <div id="hp-library" class="home-subpanel">
         <div class="section-title stage-title-row">
           <div class="row" style="gap:8px;min-width:0">
             <span class="dot cyan" aria-hidden="true"></span>
@@ -291,7 +299,7 @@
       </div>
       <div>
         <h1>PixelMatrix Studio</h1>
-        <div class="sub">iDotMatrix LED Editor</div>
+        <div class="sub sub-status"><span class="dot" id="hdrBtDot"></span><span id="hdrBtText">Belum Terhubung</span></div>
       </div>
     </div>
 
@@ -303,13 +311,12 @@
         <button id="btnUpdatePreset" class="sm">Update</button>
         <button id="btnDeletePreset" class="sm danger">Hapus</button>
       </div>
-      <span class="pill bt-pill"><span class="dot" id="hdrBtDot"></span> <span id="hdrBtText">BLE Terputus</span></span>
       <button type="button" id="btnThemeToggleEditor" class="icon-toggle-btn" title="Ganti ke Light Mode" aria-label="Ganti tema">
         <svg class="ico ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         <svg class="ico ico-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
       </button>
-      <button id="btnSettingsModal" class="sm" title="Pengaturan">Pengaturan</button>
-      <button id="btnSavePreset" class="sm primary" title="Simpan atau perbarui preset">Simpan</button>
+      <button id="btnSettingsModal" title="Pengaturan">Pengaturan</button>
+      <button id="btnSavePreset" class="primary" title="Simpan atau perbarui preset">Simpan</button>
     </div>
   </div>
 </header>
@@ -351,8 +358,11 @@
       </button>
     </div>
 
-    <div class="section-title">Transformasi Frame</div>
-    <div style="display:flex;flex-direction:column;gap:6px">
+    <button type="button" id="btnToggleTransform" class="section-toggle-bar" aria-expanded="true" aria-controls="transformSectionBody" title="Sembunyikan bagian">
+      <span class="toggle-title">Transformasi Frame</span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
+    <div id="transformSectionBody" class="collapsible-body">
       <div class="tool-grid-4">
         <button id="btnShiftU" class="sm" title="Geser Atas" aria-label="Geser Atas" style="padding:7px 0"><svg class="ico" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
         <button id="btnShiftD" class="sm" title="Geser Bawah" aria-label="Geser Bawah" style="padding:7px 0"><svg class="ico" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -413,12 +423,6 @@
     <label class="row" style="display:none">
       <input type="checkbox" id="chkWbLiveDraw" checked> Live Draw
     </label>
-
-    <div class="readout-bar">
-      <span class="mono-cyan" id="coordPill">x: —, y: —</span>
-      <span class="mono-muted" id="frameNamePill">Frame 1/1</span>
-      <span class="pill" id="toolPill" style="display:none">Pensil</span>
-    </div>
   </aside>
 
   <!-- CENTER: Canvas -->
@@ -445,32 +449,44 @@
     </div>
 
     <div class="section-title">Timeline Frame</div>
-    <div style="display:flex;flex-direction:column;gap:6px">
+    <div class="timeline-controls">
       <div class="row">
         <button id="btnPrevFrame" class="sm" title="Frame Sebelumnya">⏮</button>
         <button id="btnPlay" class="sm primary" style="flex:1">▶ Play</button>
         <button id="btnNextFrame" class="sm" title="Frame Berikutnya">⏭</button>
       </div>
-      <div class="row-between">
+      <div class="row-between timeline-fps-row">
         <span style="font-size:10px;color:var(--muted)">FPS</span>
         <input type="range" id="fpsSlider" min="1" max="24" value="10" style="flex:1;min-width:60px">
         <span id="fpsVal" style="font-size:10px;font-weight:700;width:38px;text-align:right">10 FPS</span>
         <button id="btnApplyFps" class="sm" style="display:none">Set</button>
       </div>
-      <div class="row-between">
-        <span style="font-size:10px;color:var(--muted)">Hold (ms)</span>
+      <div class="row-between timeline-hold-row">
+        <span style="font-size:10px;color:var(--muted);white-space:nowrap">Hold (ms)</span>
         <input type="number" id="frameDurInput" value="100" min="20" max="10000" step="10" style="width:62px">
         <button class="sm hold-btn" data-mult="2">2×</button>
         <button class="sm hold-btn" data-mult="5">5×</button>
         <button class="sm hold-btn" data-val="1200">1200</button>
       </div>
-      <div class="row" style="gap:4px">
-        <button id="btnAddFrame" class="sm success" style="flex:1">+ Frame</button>
-        <button id="btnDupFrame" class="sm">Duplikat</button>
-        <button id="btnMoveL" class="sm" title="Geser Frame ke Kiri">←</button>
-        <button id="btnMoveR" class="sm" title="Geser Frame ke Kanan">→</button>
-        <button id="btnRevFrames" class="sm" title="Balik Urutan Animasi">⇄</button>
-        <button id="btnDelFrame" class="sm danger">Hapus</button>
+      <div class="timeline-actions">
+        <button id="btnAddFrame" class="sm success" title="Tambah Frame" aria-label="Tambah Frame">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </button>
+        <button id="btnDupFrame" class="sm" title="Duplikat Frame" aria-label="Duplikat Frame">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <button id="btnMoveL" class="sm" title="Geser Frame ke Kiri" aria-label="Geser Frame ke Kiri">
+          <svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button id="btnMoveR" class="sm" title="Geser Frame ke Kanan" aria-label="Geser Frame ke Kanan">
+          <svg class="ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <button id="btnRevFrames" class="sm" title="Balik Urutan Animasi" aria-label="Balik Urutan Animasi">
+          <svg class="ico" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+        </button>
+        <button id="btnDelFrame" class="sm danger" title="Hapus Frame" aria-label="Hapus Frame">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
       </div>
       <div class="frame-strip" id="frameStrip" style="flex-wrap:wrap;max-height:220px;overflow-y:auto"></div>
     </div>
@@ -488,9 +504,12 @@
       </div>
     </div>
 
-    <div class="section-title">AI Prompt (Frame / Animasi)</div>
-    <div class="field">
-      <textarea id="aiPrompt" rows="2" placeholder="Contoh: hati merah berdetak di tengah latar hitam"></textarea>
+    <button type="button" id="btnToggleAiPrompt" class="section-toggle-bar" aria-expanded="true" aria-controls="aiPromptSectionBody" title="Sembunyikan bagian">
+      <span class="toggle-title">AI Prompt (Frame / Animasi)</span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
+    <div id="aiPromptSectionBody" class="field collapsible-body">
+      <textarea id="aiPrompt" rows="5" placeholder="Contoh prompt yang bagus:&#10;• Objek &amp; warna: hati merah terang di tengah, kilau putih kecil&#10;• Latar: hitam polos agar kontras di LED&#10;• Gerakan (multi-frame): berdetak pelan membesar lalu mengecil"></textarea>
       <div class="row-between">
         <label style="font-size:11px;color:var(--muted)">Jumlah Frame</label>
         <input type="number" id="aiFrameCount" value="1" min="1" max="12" style="width:58px">
@@ -543,56 +562,161 @@
 
 <!-- SETTINGS MODAL -->
 <div class="modal-backdrop" id="settingsModal">
-  <div class="modal" style="width:min(520px, 100%);max-height:85vh;overflow-y:auto">
-    <div class="section-title">
-      Pengaturan
-      <button id="btnCloseSettings" class="sm danger">✕</button>
+  <div class="modal settings-modal">
+    <div class="settings-header">
+      <div class="settings-header-text">
+        <h2>Pengaturan</h2>
+        <p>Proyek, tampilan preview kanvas, dan parameter Bluetooth</p>
+      </div>
+      <button id="btnCloseSettings" class="sm danger settings-close-btn" aria-label="Tutup Pengaturan" title="Tutup">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
     </div>
 
-    <div class="section-title">Impor & Ekspor Proyek</div>
-    <div class="row" style="gap:8px">
-      <button id="btnImportFile" class="sm" style="flex:1">Impor JSON / Gambar</button>
-      <input type="file" id="fileImporter" accept=".json,.png,.jpg,.jpeg,.webp" multiple hidden>
-      <button id="btnExportModal" class="sm primary" style="flex:1">Ekspor…</button>
-    </div>
+    <div class="settings-body">
+      <!-- 1. Proyek -->
+      <section class="settings-group" style="--sg-accent:#8B7DFF">
+        <div class="settings-group-head">
+          <span class="settings-group-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+          </span>
+          <div>
+            <h3>Impor &amp; Ekspor Proyek</h3>
+            <p>Buka file JSON/gambar atau simpan karya ke GIF, PNG, dan Sprite Sheet.</p>
+          </div>
+        </div>
+        <div class="settings-action-grid">
+          <button id="btnImportFile" class="settings-action-btn">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Impor JSON / Gambar</span>
+          </button>
+          <input type="file" id="fileImporter" accept=".json,.png,.jpg,.jpeg,.webp" multiple hidden>
+          <button id="btnExportModal" class="primary settings-action-btn">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Ekspor Proyek&hellip;</span>
+          </button>
+        </div>
+      </section>
 
-    <div class="section-title">Opsi Preview</div>
-    <div class="row" style="gap:10px">
-      <label class="row" style="font-size:12px;color:var(--text);cursor:pointer"><input type="checkbox" id="chkGrid" checked> Grid</label>
-      <label class="row" style="font-size:12px;color:var(--text);cursor:pointer"><input type="checkbox" id="chkLedRound"> LED Bulat</label>
-      <label class="row" style="font-size:12px;color:var(--text);cursor:pointer"><input type="checkbox" id="chkCenterCross" checked> Garis +</label>
-    </div>
-    <div class="row-between">
-      <label class="row" style="font-size:12px;color:var(--text);cursor:pointer"><input type="checkbox" id="chkOnion"> Onion Skin</label>
-      <input type="range" id="onionOpacity" min="10" max="65" value="30" style="width:120px" title="Opasitas Onion Skin">
-    </div>
-    <div class="row-between">
-      <span style="font-size:12px;color:var(--muted)">Simulasi Cahaya</span>
-      <span id="simBrightVal" style="font-size:12px;font-weight:600">100%</span>
-    </div>
-    <input type="range" id="simBright" min="15" max="100" value="100" style="width:100%">
+      <!-- 2. Preview Kanvas -->
+      <section class="settings-group" style="--sg-accent:#22D3EE">
+        <div class="settings-group-head">
+          <span class="settings-group-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+          </span>
+          <div>
+            <h3>Opsi Preview Kanvas</h3>
+            <p>Atur garis bantu, bentuk piksel LED, transparansi frame, dan kecerahan simulasi.</p>
+          </div>
+        </div>
 
-    <div class="section-title">MTU & Delay Bluetooth</div>
-    <div class="row-between">
-      <label style="font-size:12px;color:var(--muted)">MTU Write (B)</label>
-      <input type="number" id="wbSubChunk" value="180" min="20" max="512" style="width:72px">
-      <label style="font-size:12px;color:var(--muted)">Delay (ms)</label>
-      <input type="number" id="wbDelay" value="15" min="0" max="200" style="width:72px">
-    </div>
+        <div class="toggle-chip-grid">
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkGrid" checked>
+            <span>Grid</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkLedRound">
+            <span>LED Bulat</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkCenterCross" checked>
+            <span>Garis +</span>
+          </label>
+        </div>
 
-    <div class="section-title">
-      Log Bluetooth
-      <button id="btnClearLog" class="sm" style="padding:2px 6px">Bersih</button>
-    </div>
-    <div class="log-box" id="btLog"></div>
+        <div class="settings-control-stack">
+          <div class="settings-slider-row">
+            <label class="toggle-inline">
+              <input type="checkbox" id="chkOnion">
+              <span>Onion Skin</span>
+            </label>
+            <input type="range" id="onionOpacity" min="10" max="65" value="30" title="Opasitas Onion Skin">
+          </div>
 
-    <div class="section-title">Protokol & Shortcut</div>
-    <div style="font-size:11px;display:flex;flex-direction:column;gap:6px;color:var(--muted)">
-      <div class="note">UUID dan header paket BLE iDotMatrix bersifat <b>reverse-engineered komunitas</b>.</div>
-      <div><b style="color:var(--on-surface)">Service:</b> <code>000000fa-0000-1000-8000-00805f9b34fb</code></div>
-      <div><b style="color:var(--on-surface)">Write:</b> <code>0000fa02-0000-1000-8000-00805f9b34fb</code></div>
-      <div><b style="color:var(--on-surface)">Notify:</b> <code>0000fa03-0000-1000-8000-00805f9b34fb</code></div>
-      <div><b style="color:var(--on-surface)">Shortcut:</b> <code>B</code> Pensil • <code>E</code> Hapus • <code>G</code> Fill • <code>I</code> Pipet • <code>L</code> Garis • <code>R</code> Kotak • <code>C</code> Lingkar • <code>Space</code> Play • <code>Ctrl+Z/Y</code> Undo/Redo</div>
+          <div class="settings-slider-block">
+            <div class="row-between">
+              <span class="settings-field-label">Simulasi Cahaya</span>
+              <span id="simBrightVal" class="mono-cyan">100%</span>
+            </div>
+            <input type="range" id="simBright" min="15" max="100" value="100">
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Parameter Bluetooth -->
+      <section class="settings-group" style="--sg-accent:#10B981">
+        <div class="settings-group-head">
+          <span class="settings-group-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+          </span>
+          <div>
+            <h3>Parameter Bluetooth (BLE)</h3>
+            <p>Sesuaikan ukuran paket dan jeda kirim jika perangkat mengalami putus koneksi.</p>
+          </div>
+        </div>
+
+        <div class="settings-field-grid">
+          <div class="settings-field">
+            <label for="wbSubChunk">MTU Write (Byte)</label>
+            <input type="number" id="wbSubChunk" value="180" min="20" max="512">
+          </div>
+          <div class="settings-field">
+            <label for="wbDelay">Delay Paket (ms)</label>
+            <input type="number" id="wbDelay" value="15" min="0" max="200">
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Log Bluetooth -->
+      <section class="settings-group" style="--sg-accent:#FFB785">
+        <div class="settings-group-head settings-group-head-action">
+          <div class="settings-group-head-left">
+            <span class="settings-group-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </span>
+            <div>
+              <h3>Log Bluetooth</h3>
+              <p>Riwayat komunikasi dan diagnosa paket BLE.</p>
+            </div>
+          </div>
+          <button id="btnClearLog" class="sm">Bersih</button>
+        </div>
+        <div class="log-box settings-log-box" id="btLog"></div>
+      </section>
+
+      <!-- 5. Protokol & Shortcut -->
+      <section class="settings-group" style="--sg-accent:#C6C0FF">
+        <div class="settings-group-head">
+          <span class="settings-group-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/></svg>
+          </span>
+          <div>
+            <h3>Protokol &amp; Shortcut</h3>
+            <p>Referensi UUID panel iDotMatrix dan tombol pintas editor.</p>
+          </div>
+        </div>
+
+        <div class="settings-note">UUID dan header paket BLE iDotMatrix bersifat <b>reverse-engineered komunitas</b>.</div>
+
+        <div class="uuid-list">
+          <div class="uuid-row"><span>Service</span><code>000000fa-0000-1000-8000-00805f9b34fb</code></div>
+          <div class="uuid-row"><span>Write</span><code>0000fa02-0000-1000-8000-00805f9b34fb</code></div>
+          <div class="uuid-row"><span>Notify</span><code>0000fa03-0000-1000-8000-00805f9b34fb</code></div>
+        </div>
+
+        <div class="shortcut-grid">
+          <div class="shortcut-item"><kbd>B</kbd><span>Pensil</span></div>
+          <div class="shortcut-item"><kbd>E</kbd><span>Hapus</span></div>
+          <div class="shortcut-item"><kbd>G</kbd><span>Fill</span></div>
+          <div class="shortcut-item"><kbd>I</kbd><span>Pipet</span></div>
+          <div class="shortcut-item"><kbd>L</kbd><span>Garis</span></div>
+          <div class="shortcut-item"><kbd>R</kbd><span>Kotak</span></div>
+          <div class="shortcut-item"><kbd>C</kbd><span>Lingkar</span></div>
+          <div class="shortcut-item"><kbd>Space</kbd><span>Play</span></div>
+          <div class="shortcut-item"><kbd>Ctrl+Z/Y</kbd><span>Undo / Redo</span></div>
+        </div>
+      </section>
     </div>
   </div>
 </div>
@@ -665,6 +789,14 @@
       if (editorBrightVal) editorBrightVal.textContent = homeBright.value + "%";
     });
     syncBright();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        if (typeof renderCanvas === "function") {
+          try { renderCanvas(); } catch (e) {}
+        }
+      });
+    }
   })();
 </script>
 </body>
