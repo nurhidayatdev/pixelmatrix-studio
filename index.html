@@ -21,12 +21,16 @@
   (function () {
     try {
       var saved = localStorage.getItem("pixelmatrix_theme");
-      var theme = saved === "light" ? "light" : "dark";
+      var mode = (saved === "light" || saved === "dark" || saved === "system") ? saved : "system";
+      var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      var theme = mode === "system" ? (prefersLight ? "light" : "dark") : mode;
       document.documentElement.dataset.theme = theme;
+      document.documentElement.dataset.themeMode = mode;
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute("content", theme === "light" ? "#F4F2FC" : "#0B0B12");
     } catch (e) {
       document.documentElement.dataset.theme = "dark";
+      document.documentElement.dataset.themeMode = "dark";
     }
   })();
 </script>
@@ -54,9 +58,8 @@
       </div>
 
       <div class="header-right">
-        <button type="button" id="btnThemeToggleHome" class="icon-toggle-btn" title="Ganti ke Light Mode" aria-label="Ganti tema">
-          <svg class="ico ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-          <svg class="ico ico-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <button type="button" id="btnSettingsModalHome" class="icon-toggle-btn" title="Pengaturan" aria-label="Buka Pengaturan">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
       </div>
     </div>
@@ -95,7 +98,9 @@
       <section class="home-card home-menu-card">
         <div class="section-title">
           <span>Menu Fitur</span>
-          <span class="mono-muted">10 MODE</span>
+          <button type="button" id="btnToggleMoreModes" class="menu-more-toggle" aria-expanded="false" aria-controls="homeMenuGrid" title="Tampilkan mode lainnya (1)" aria-label="Tampilkan mode lainnya (1)">
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
         </div>
         <div class="home-menu-grid" id="homeMenuGrid">
           <button type="button" id="btnOpenEditor" class="home-menu-tile">
@@ -139,10 +144,6 @@
             <span>Preset</span>
           </button>
         </div>
-        <button type="button" id="btnToggleMoreModes" class="menu-more-toggle" aria-expanded="false" aria-controls="homeMenuGrid" title="Tampilkan mode lainnya">
-          <span class="more-lbl">Tampilkan lainnya (1)</span>
-          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
       </section>
     </div>
 
@@ -312,25 +313,24 @@
 
     <div class="header-actions">
       <div style="display:none">
-        <button id="btnBackHome" class="sm">Beranda</button>
         <select id="presetSelect"><option value="">-- Pilih Preset --</option><optgroup id="customPresetGroup" label="Daftar Preset"></optgroup></select>
         <button id="btnLoadPreset" class="sm primary">Muat</button>
         <button id="btnUpdatePreset" class="sm">Update</button>
         <button id="btnDeletePreset" class="sm danger">Hapus</button>
       </div>
-      <button type="button" id="btnThemeToggleEditor" class="icon-toggle-btn" title="Ganti ke Light Mode" aria-label="Ganti tema">
-        <svg class="ico ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-        <svg class="ico ico-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <button type="button" id="btnBackHome" class="icon-toggle-btn" title="Kembali ke Beranda" aria-label="Kembali ke Beranda">
+        <svg class="ico" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
       </button>
-      <button id="btnSettingsModal" title="Pengaturan">Pengaturan</button>
-      <button id="btnSavePreset" class="primary" title="Simpan atau perbarui preset">Simpan</button>
+      <button type="button" id="btnSettingsModal" class="icon-toggle-btn" title="Pengaturan" aria-label="Buka Pengaturan">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
     </div>
   </div>
 </header>
 
-<main class="workspace">
+<main class="workspace" data-mobile-panel="left">
   <!-- LEFT PANEL: Tools & Colors -->
-  <aside class="panel">
+  <aside class="panel editor-panel-left" id="editorPanelLeft">
     <div class="section-title">Alat Gambar</div>
     <div id="toolGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">
       <button data-tool="pencil" class="active" title="Pensil (B)" aria-label="Pensil" style="padding:8px 0">
@@ -427,6 +427,7 @@
       <button id="btnWbSendFrame" class="sm primary" style="flex:1">Kirim PNG</button>
       <button id="btnWbSendGif" class="sm success" style="flex:1">Kirim GIF</button>
     </div>
+    <button type="button" id="btnSavePreset" class="sm primary" title="Simpan atau perbarui preset" style="width:100%">Simpan</button>
     <label class="row" style="display:none">
       <input type="checkbox" id="chkWbLiveDraw" checked> Live Draw
     </label>
@@ -439,8 +440,20 @@
     </div>
   </section>
 
+  <!-- Mobile-only panel switcher (below canvas) -->
+  <div class="mobile-panel-tabs" id="mobilePanelTabs" role="tablist" aria-label="Pilih panel editor">
+    <button type="button" class="mobile-panel-tab active" role="tab" aria-selected="true" aria-controls="editorPanelLeft" data-editor-panel="left">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Alat &amp; Warna</span>
+    </button>
+    <button type="button" class="mobile-panel-tab" role="tab" aria-selected="false" aria-controls="editorPanelRight" data-editor-panel="right">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+      <span>Timeline &amp; Teks</span>
+    </button>
+  </div>
+
   <!-- RIGHT PANEL: Timeline, Teks & AI -->
-  <aside class="panel">
+  <aside class="panel editor-panel-right" id="editorPanelRight">
     <!-- Hidden BLE bridge controls delegated by Beranda -->
     <div style="display:none">
       <div class="note">Memerlukan <b>Chrome / Edge</b> di Windows atau <b>Android</b> (HTTPS).</div>
@@ -573,7 +586,7 @@
     <div class="settings-header">
       <div class="settings-header-text">
         <h2>Pengaturan</h2>
-        <p>Proyek, tampilan preview kanvas, dan parameter Bluetooth</p>
+        <p>Tema, proyek, tampilan preview kanvas, dan parameter Bluetooth</p>
       </div>
       <button id="btnCloseSettings" class="sm danger settings-close-btn" aria-label="Tutup Pengaturan" title="Tutup">
         <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -581,6 +594,33 @@
     </div>
 
     <div class="settings-body">
+      <!-- 0. Tema Aplikasi -->
+      <section class="settings-group" style="--sg-accent:#C6C0FF">
+        <div class="settings-group-head">
+          <span class="settings-group-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </span>
+          <div>
+            <h3>Tema Tampilan</h3>
+            <p>Pilih mode terang, gelap, atau ikuti pengaturan perangkat secara otomatis.</p>
+          </div>
+        </div>
+        <div class="theme-mode-grid" role="group" aria-label="Pilih tema tampilan">
+          <button type="button" class="theme-mode-btn" data-theme-choice="light" aria-pressed="false">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span>Terang</span>
+          </button>
+          <button type="button" class="theme-mode-btn" data-theme-choice="dark" aria-pressed="false">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span>Gelap</span>
+          </button>
+          <button type="button" class="theme-mode-btn" data-theme-choice="system" aria-pressed="false">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Perangkat</span>
+          </button>
+        </div>
+      </section>
+
       <!-- 1. Proyek -->
       <section class="settings-group" style="--sg-accent:#8B7DFF">
         <div class="settings-group-head">
@@ -758,32 +798,62 @@
 <script src="app.js"></script>
 <script>
   (function () {
-    function applyTheme(theme) {
-      var next = theme === "light" ? "light" : "dark";
-      document.documentElement.dataset.theme = next;
-      try { localStorage.setItem("pixelmatrix_theme", next); } catch (e) {}
+    var mqLight = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+    var themeButtons = document.querySelectorAll("[data-theme-choice]");
+
+    function getSavedMode() {
+      try {
+        var saved = localStorage.getItem("pixelmatrix_theme");
+        if (saved === "light" || saved === "dark" || saved === "system") return saved;
+      } catch (e) {}
+      return "system";
+    }
+
+    function resolveTheme(mode) {
+      if (mode === "light" || mode === "dark") return mode;
+      return mqLight && mqLight.matches ? "light" : "dark";
+    }
+
+    function applyThemeMode(mode, persist) {
+      var validMode = (mode === "light" || mode === "dark" || mode === "system") ? mode : "system";
+      var effective = resolveTheme(validMode);
+      document.documentElement.dataset.theme = effective;
+      document.documentElement.dataset.themeMode = validMode;
+      if (persist !== false) {
+        try { localStorage.setItem("pixelmatrix_theme", validMode); } catch (e) {}
+      }
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", next === "light" ? "#F4F2FC" : "#0B0B12");
-      var tip = next === "light" ? "Ganti ke Dark Mode" : "Ganti ke Light Mode";
-      ["btnThemeToggleHome", "btnThemeToggleEditor"].forEach(function (id) {
-        var btn = document.getElementById(id);
-        if (btn) {
-          btn.title = tip;
-          btn.setAttribute("aria-label", tip);
-        }
+      if (meta) meta.setAttribute("content", effective === "light" ? "#F4F2FC" : "#0B0B12");
+      themeButtons.forEach(function (btn) {
+        var active = btn.getAttribute("data-theme-choice") === validMode;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
       if (typeof renderCanvas === "function") {
         try { renderCanvas(); } catch (e) {}
       }
     }
-    function toggleTheme() {
-      applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
-    }
-    ["btnThemeToggleHome", "btnThemeToggleEditor"].forEach(function (id) {
-      var btn = document.getElementById(id);
-      if (btn) btn.addEventListener("click", toggleTheme);
+
+    themeButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyThemeMode(btn.getAttribute("data-theme-choice"), true);
+      });
     });
-    applyTheme(document.documentElement.dataset.theme || "dark");
+
+    if (mqLight) {
+      var onSchemeChange = function () {
+        if (document.documentElement.dataset.themeMode === "system") {
+          applyThemeMode("system", false);
+        }
+      };
+      if (typeof mqLight.addEventListener === "function") {
+        mqLight.addEventListener("change", onSchemeChange);
+      } else if (typeof mqLight.addListener === "function") {
+        mqLight.addListener(onSchemeChange);
+      }
+    }
+
+    applyThemeMode(getSavedMode(), false);
 
     var wbBright = document.getElementById("wbBright");
     var editorBrightVal = document.getElementById("editorBrightVal");

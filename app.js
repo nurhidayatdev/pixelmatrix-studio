@@ -817,21 +817,22 @@ function loadPresetObject(obj) {
 }
 
 const CUSTOM_PRESETS_KEY = "pixelmatrix_custom_presets_v1";
-const firebaseConfig = {
-  apiKey: "AIzaSyAbC5jUTxmk_8pjJz-FhS-NdgN3Nj5omi8",
-  authDomain: "pixelmatrix-presets.firebaseapp.com",
-  projectId: "pixelmatrix-presets",
-  storageBucket: "pixelmatrix-presets.firebasestorage.app",
-  messagingSenderId: "511445319909",
-  appId: "1:511445319909:web:aa0837af84181dc9b7940c",
-  measurementId: "G-D0Y2X80BL4"
-};
+const firebaseConfig =
+  window.FIREBASE_CONFIG &&
+  typeof window.FIREBASE_CONFIG === "object" &&
+  window.FIREBASE_CONFIG.apiKey &&
+  window.FIREBASE_CONFIG.projectId
+    ? window.FIREBASE_CONFIG
+    : null;
 let fsDb = null;
 try {
-  if (window.firebase && !firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
+  if (firebaseConfig && window.firebase) {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    fsDb = firebase.firestore();
+    fsDb.settings({ experimentalForceLongPolling: true });
   }
-  if (window.firebase) fsDb = firebase.firestore();
 } catch (e) {
   console.warn("Firebase init gagal:", e);
 }
@@ -864,7 +865,7 @@ function renderCustomPresetOptions(selectedKey = "") {
 }
 
 async function syncPresetsFromFirestore(selectedKey = "") {
-  if (!fsDb) return;
+  if (!fsDb || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
   try {
     const snap = await fsDb.collection("presets").get();
     const custom = {};
@@ -2005,6 +2006,7 @@ function drawThumbPixels(thumb, pixels) {
 }
 
 if ($("btnSettingsModal")) $("btnSettingsModal").onclick = () => $("settingsModal").classList.add("open");
+if ($("btnSettingsModalHome")) $("btnSettingsModalHome").onclick = () => $("settingsModal").classList.add("open");
 if ($("btnCloseSettings")) $("btnCloseSettings").onclick = () => $("settingsModal").classList.remove("open");
 if ($("settingsModal")) $("settingsModal").addEventListener("click", e => {
   if (e.target === $("settingsModal")) $("settingsModal").classList.remove("open");
@@ -2240,7 +2242,7 @@ function saveAlarms() {
 }
 
 async function syncAlarmsFromFirestore() {
-  if (!fsDb) return;
+  if (!fsDb || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
   try {
     const doc = await fsDb.collection("settings").doc("alarms").get();
     if (doc.exists && Array.isArray(doc.data().items)) {
@@ -2415,7 +2417,7 @@ function saveSchedules() {
 }
 
 async function syncSchedulesFromFirestore() {
-  if (!fsDb) return;
+  if (!fsDb || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
   try {
     const doc = await fsDb.collection("settings").doc("schedules").get();
     if (doc.exists && Array.isArray(doc.data().items)) {
@@ -3039,7 +3041,6 @@ $("wbBright").onchange = () => {
   const btn = $("btnToggleMoreModes");
   if (!grid || !btn) return;
   const extraCount = grid.querySelectorAll(".extra-mode").length;
-  const lbl = btn.querySelector(".more-lbl");
 
   function setExpanded(expand) {
     if (expand) {
@@ -3049,7 +3050,7 @@ $("wbBright").onchange = () => {
       btn.classList.add("is-expanded");
       btn.setAttribute("aria-expanded", "true");
       btn.title = "Sembunyikan mode tambahan";
-      if (lbl) lbl.textContent = "Sembunyikan";
+      btn.setAttribute("aria-label", "Sembunyikan mode tambahan");
       requestAnimationFrame(() => {
         grid.scrollTo({ top: grid.scrollHeight, behavior: "smooth" });
       });
@@ -3059,12 +3060,36 @@ $("wbBright").onchange = () => {
       grid.style.removeProperty("--menu-grid-h");
       btn.classList.remove("is-expanded");
       btn.setAttribute("aria-expanded", "false");
-      btn.title = "Tampilkan mode lainnya";
-      if (lbl) lbl.textContent = `Tampilkan lainnya (${extraCount})`;
+      const label = `Tampilkan mode lainnya (${extraCount})`;
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
     }
   }
 
   btn.onclick = () => setExpanded(!grid.classList.contains("is-expanded"));
+})();
+
+// Mobile Editor panel switcher (default shows left panel below canvas)
+(function initMobileEditorPanelTabs() {
+  const workspace = document.querySelector(".workspace");
+  const tabsWrap = $("mobilePanelTabs");
+  if (!workspace || !tabsWrap) return;
+  const tabs = tabsWrap.querySelectorAll("[data-editor-panel]");
+
+  function setPanel(panel) {
+    const next = panel === "right" ? "right" : "left";
+    workspace.dataset.mobilePanel = next;
+    tabs.forEach(btn => {
+      const active = btn.getAttribute("data-editor-panel") === next;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+  }
+
+  tabs.forEach(btn => {
+    btn.addEventListener("click", () => setPanel(btn.getAttribute("data-editor-panel")));
+  });
+  setPanel(workspace.dataset.mobilePanel || "left");
 })();
 
 renderHomePresets();

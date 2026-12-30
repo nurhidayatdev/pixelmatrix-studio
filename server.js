@@ -7,18 +7,51 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+const envPort = Number(process.env.PORT);
+const nginxPort = Number(process.env.NGINX_PORT);
+const PORT =
+  envPort && (!nginxPort || envPort !== nginxPort)
+    ? envPort
+    : Number(process.env.DEFAULT_APP_PORT) || 3000;
 const HOST = "0.0.0.0";
 
 app.use(express.json({ limit: "2mb" }));
 
+function getFirebaseConfigFromEnv() {
+  const apiKey = (process.env.FIREBASE_API_KEY || "").trim();
+  const projectId = (process.env.FIREBASE_PROJECT_ID || "").trim();
+  if (!apiKey || !projectId) return null;
+  const config = {
+    apiKey,
+    authDomain: (process.env.FIREBASE_AUTH_DOMAIN || "").trim(),
+    projectId,
+    storageBucket: (process.env.FIREBASE_STORAGE_BUCKET || "").trim(),
+    messagingSenderId: (process.env.FIREBASE_MESSAGING_SENDER_ID || "").trim(),
+    appId: (process.env.FIREBASE_APP_ID || "").trim(),
+  };
+  const measurementId = (process.env.FIREBASE_MEASUREMENT_ID || "").trim();
+  if (measurementId) config.measurementId = measurementId;
+  return config;
+}
+
 // Mount existing serverless Gemini proxy route
 app.all("/api/gemini", (req, res) => geminiHandler(req, res));
 
-// Provide an empty config.local.js stub to avoid 404 console errors
+// Expose public Firebase web client config strictly from environment variables
+app.get("/api/firebase-config", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json(getFirebaseConfigFromEnv());
+});
+
+// Serve runtime client config from env vars (no hardcoded keys in repo)
 app.get("/config.local.js", (_req, res) => {
+  const fbConfig = getFirebaseConfigFromEnv();
+  res.setHeader("Cache-Control", "no-store");
   res.type("application/javascript");
-  res.send("window.LOCAL_GEMINI_KEY = window.LOCAL_GEMINI_KEY || '';\n");
+  res.send(
+    "window.LOCAL_GEMINI_KEY = window.LOCAL_GEMINI_KEY || '';\n" +
+    `window.FIREBASE_CONFIG = ${JSON.stringify(fbConfig)};\n`
+  );
 });
 
 // Explicitly serve only public frontend assets
@@ -45,6 +78,11 @@ app.get(/^\/(?!api\/)[^.]*$/, (_req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
-app.listen(PORT, HOST, () => {
+const server = app.listen(PORT, HOST, () => {
   console.log(`PixelMatrix Studio running at http://${HOST}:${PORT}`);
+});
+
+server.on("error", (err) => {
+  console.error("Failed to start PixelMatrix Studio:", err);
+  process.exit(1);
 });
