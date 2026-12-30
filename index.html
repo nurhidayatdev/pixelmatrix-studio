@@ -183,13 +183,30 @@
     .canvas-card { order: -1; }
   }
   @media (max-width: 640px) {
+    html, body {
+      font-size: 15px;
+    }
     header {
-      padding: 8px 10px;
-      gap: 8px;
+      padding: 10px 12px;
+      gap: 10px;
+    }
+    .brand h1 { font-size: 17px; }
+    .brand .sub { font-size: 12px; }
+    button, select, input[type="text"], input[type="number"], input[type="password"], input[type="time"], textarea {
+      font-size: 14px;
+      padding: 10px 12px;
+    }
+    button.sm {
+      font-size: 13px;
+      padding: 8px 11px;
+    }
+    .section-title {
+      font-size: 12px;
+      padding-bottom: 6px;
     }
     .header-actions {
       width: 100%;
-      gap: 4px;
+      gap: 6px;
     }
     .header-actions select {
       flex: 1 1 100%;
@@ -197,15 +214,49 @@
     }
     .header-actions button {
       flex: 1 1 auto;
-      padding: 5px 6px;
-      font-size: 11px;
+      padding: 8px 10px;
+      font-size: 13px;
     }
+    #homeView {
+      min-height: 100dvh;
+      height: auto;
+      padding: 12px;
+      gap: 12px;
+    }
+    .home-body {
+      flex: 1;
+    }
+    .home-body > div:first-child {
+      flex: 1;
+    }
+    .home-header { padding: 14px 16px; gap: 12px; }
+    .home-header > .row {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .home-header .brand-logo { width: 38px; height: 38px; }
+    .home-header .brand h1 { font-size: 22px; }
+    .home-header .brand .sub { font-size: 14px; }
+    .home-header .pill { font-size: 13px; padding: 7px 12px; }
+    #btnOpenEditor { font-size: 14px; padding: 9px 16px; }
+    .home-card { padding: 18px; gap: 16px; }
+    .home-card .section-title { font-size: 13px; }
+    .home-card button { font-size: 15px; padding: 13px 16px; }
+    .home-power-row button { font-size: 18px; padding: 18px; }
+    .home-menu-card { flex: 1; }
+    .home-menu-grid { gap: 10px; flex: 1; grid-template-rows: repeat(3, 1fr); }
+    .home-menu-tile { font-size: 14px; padding: 18px 8px; gap: 9px; border-radius: 10px; }
+    .home-menu-tile svg { width: 28px; height: 28px; }
+    .preset-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .preset-thumb { width: 136px; height: 136px; }
+    .big-display { font-size: 46px; padding: 24px 12px; }
+    .score-val { font-size: 52px; }
     .workspace {
-      padding: 8px;
-      gap: 8px;
+      padding: 10px;
+      gap: 10px;
     }
     .panel, .canvas-card {
-      padding: 8px;
+      padding: 12px;
     }
     .bezel {
       width: 100%;
@@ -229,19 +280,19 @@
       align-items: flex-start;
     }
     .timeline-panel {
-      padding: 0 8px;
-      margin-bottom: 10px;
+      padding: 0 10px;
+      margin-bottom: 12px;
     }
     .timeline-controls {
       flex-direction: column;
       align-items: stretch;
-      gap: 6px;
+      gap: 8px;
     }
     .timeline-controls .row {
       justify-content: space-between;
     }
     .modal {
-      padding: 12px;
+      padding: 16px;
     }
     .tool-grid {
       grid-template-columns: repeat(2, 1fr);
@@ -249,7 +300,8 @@
     .toast {
       left: 12px;
       right: 12px;
-      bottom: 12px;
+      bottom: 14px;
+      font-size: 13px;
       text-align: center;
     }
   }
@@ -1142,34 +1194,52 @@
 <main class="workspace">
   <!-- LEFT PANEL: Tools & Colors -->
   <aside class="panel">
-    <div class="section-title">Alat Gambar <span>Shortcut</span></div>
-    <div class="tool-grid" id="toolGrid">
-      <button data-tool="pencil" class="active">Pensil (B)</button>
-      <button data-tool="eraser">Hapus (E)</button>
-      <button data-tool="fill">Isi (G)</button>
-      <button data-tool="eyedrop">Pipet (I)</button>
-      <button data-tool="line">Garis (L)</button>
-      <button data-tool="rect">Kotak (R)</button>
-      <button data-tool="circle">Lingkar (C)</button>
-      <button id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
-      <button id="btnRedo" title="Redo (Ctrl+Y)">Redo</button>
-      <button id="btnClear" class="danger">Bersihkan</button>
+    <div class="section-title">Alat Gambar</div>
+    <div id="toolGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">
+      <button data-tool="pencil" class="active" title="Pensil (B)" aria-label="Pensil" style="padding:8px 0">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+      <button data-tool="eraser" title="Hapus (E)" aria-label="Hapus" style="padding:8px 0">
+        <svg class="ico" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+      </button>
+      <button data-tool="fill" title="Isi Warna (G)" aria-label="Isi Warna" style="padding:8px 0">
+        <svg class="ico" viewBox="0 0 24 24"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+      </button>
+      <button data-tool="eyedrop" title="Pipet Warna (I)" aria-label="Pipet" style="padding:8px 0">
+        <svg class="ico" viewBox="0 0 24 24"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>
+      </button>
+      <button data-tool="line" title="Garis (L)" aria-label="Garis" style="padding:8px 0">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/></svg>
+      </button>
+      <button data-tool="rect" title="Kotak (R)" aria-label="Kotak" style="padding:8px 0">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>
+      </button>
+      <button data-tool="circle" title="Lingkaran (C)" aria-label="Lingkaran" style="padding:8px 0">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+      </button>
+      <button id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo" style="padding:8px 0">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <button id="btnRedo" title="Redo (Ctrl+Y)" aria-label="Redo" style="padding:8px 0">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+      </button>
+      <button id="btnClear" class="danger" title="Bersihkan Frame" aria-label="Bersihkan" style="padding:8px 0">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </button>
     </div>
 
     <details style="width:100%;border:1px solid var(--border);border-radius:5px;padding:6px 8px;background:#0e0e11">
       <summary style="cursor:pointer;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em">Transformasi Frame</summary>
       <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
         <div class="tool-grid-4">
-          <button id="btnShiftU" class="sm" title="Geser Atas">▲</button>
-          <button id="btnShiftD" class="sm" title="Geser Bawah">▼</button>
-          <button id="btnShiftL" class="sm" title="Geser Kiri">◀</button>
-          <button id="btnShiftR" class="sm" title="Geser Kanan">▶</button>
-        </div>
-        <div class="tool-grid">
-          <button id="btnMirrorX" class="sm">Mirror X</button>
-          <button id="btnMirrorY" class="sm">Mirror Y</button>
-          <button id="btnRotate" class="sm">Putar 90°</button>
-          <button id="btnInvert" class="sm">Invert</button>
+          <button id="btnShiftU" class="sm" title="Geser Atas" aria-label="Geser Atas" style="padding:7px 0"><svg class="ico" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
+          <button id="btnShiftD" class="sm" title="Geser Bawah" aria-label="Geser Bawah" style="padding:7px 0"><svg class="ico" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+          <button id="btnShiftL" class="sm" title="Geser Kiri" aria-label="Geser Kiri" style="padding:7px 0"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button id="btnShiftR" class="sm" title="Geser Kanan" aria-label="Geser Kanan" style="padding:7px 0"><svg class="ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+          <button id="btnMirrorX" class="sm" title="Mirror X" aria-label="Mirror X" style="padding:7px 0"><svg class="ico" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></button>
+          <button id="btnMirrorY" class="sm" title="Mirror Y" aria-label="Mirror Y" style="padding:7px 0"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="m3 7 4 5-4 5"/><path d="m21 7-4 5 4 5"/></svg></button>
+          <button id="btnRotate" class="sm" title="Putar 90°" aria-label="Putar 90°" style="padding:7px 0"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.8 1 6.4 2.6L21 8"/><path d="M21 3v5h-5"/></svg></button>
+          <button id="btnInvert" class="sm" title="Invert Warna" aria-label="Invert" style="padding:7px 0"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18Z" fill="currentColor"/></svg></button>
         </div>
         <label class="row" style="font-size:11px;color:var(--muted);cursor:pointer">
           <input type="checkbox" id="chkWrapShift" checked> Wrap-around saat geser
@@ -1189,8 +1259,8 @@
     <div class="section-title">Palet Cepat</div>
     <div class="palette" id="paletteGrid"></div>
 
-    <details style="width:100%;border:1px solid var(--border);border-radius:5px;padding:6px 8px;background:#0e0e11">
-      <summary style="cursor:pointer;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em">Mini Preview LED</summary>
+    <details style="display:none">
+      <summary>Mini Preview LED</summary>
       <div class="preview-wrap" style="margin-top:8px;border:none;padding:2px 0;background:transparent">
         <canvas id="miniPreview" width="80" height="80"></canvas>
         <div style="font-size:11px;color:var(--muted)">
@@ -1200,6 +1270,42 @@
             <button id="btnCopyAscii" class="sm">Salin ASCII</button>
           </div>
         </div>
+      </div>
+    </details>
+
+    <div class="section-title">Kontrol Panel</div>
+    <div style="display:none">
+      <button id="btnWbFill" class="sm">Fill Warna</button>
+      <button id="btnWbSetBright" class="sm">Set</button>
+    </div>
+    <div class="row-between">
+      <span style="font-size:11px;color:var(--muted)">Brightness</span>
+      <input type="range" id="wbBright" min="5" max="100" value="75" style="flex:1;min-width:60px">
+    </div>
+    <div class="row">
+      <button id="btnWbSendFrame" class="sm primary" style="flex:1">Kirim PNG</button>
+      <button id="btnWbSendGif" class="sm success" style="flex:1">Kirim GIF</button>
+    </div>
+    <label class="row" style="font-size:11px;color:var(--text);cursor:pointer;font-weight:500">
+      <input type="checkbox" id="chkWbLiveDraw"> Live Draw
+    </label>
+    <details style="background:#0d0d10;border:1px solid var(--border);border-radius:5px;padding:6px 8px">
+      <summary style="cursor:pointer;font-size:11px;font-weight:500;color:var(--muted)">MTU & Delay</summary>
+      <div class="row-between" style="margin-top:6px">
+        <label style="font-size:10px;color:var(--muted)">MTU</label>
+        <input type="number" id="wbSubChunk" value="180" min="20" max="512" style="width:58px">
+        <label style="font-size:10px;color:var(--muted)">Delay</label>
+        <input type="number" id="wbDelay" value="15" min="0" max="200" style="width:52px">
+      </div>
+    </details>
+    <details style="background:#0d0d10;border:1px solid var(--border);border-radius:5px;padding:6px 8px">
+      <summary style="cursor:pointer;font-size:11px;font-weight:500;color:var(--muted)">Log Bluetooth</summary>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+        <div class="row-between">
+          <span style="font-size:10px;color:var(--muted)">Aktivitas BLE</span>
+          <button id="btnClearLog" class="sm" style="padding:2px 6px">Bersih</button>
+        </div>
+        <div class="log-box" id="btLog"></div>
       </div>
     </details>
   </aside>
@@ -1251,75 +1357,27 @@
 
   <!-- RIGHT PANEL: Bluetooth / AI / Export Quick -->
   <aside class="panel">
-    <div class="tabs">
-      <button class="sm active" data-tab="tab-bt">Bluetooth</button>
-      <button class="sm" data-tab="tab-ai">Generator</button>
+    <div class="tabs" style="grid-template-columns:repeat(4,1fr)">
+      <button class="sm active" data-tab="tab-timeline">Timeline</button>
+      <button class="sm" data-tab="tab-fx">Efek</button>
+      <button class="sm" data-tab="tab-ai">AI</button>
       <button class="sm" data-tab="tab-info">Protokol</button>
     </div>
 
-    <!-- TAB 1: Bluetooth (Web Bluetooth Only) -->
-    <div id="tab-bt" class="tab-body active">
-      <div id="bt-web" class="tab-body active">
-        <div class="note">
-          Memerlukan <b>Chrome / Edge</b> di Windows atau <b>Android</b> (HTTPS).
-        </div>
-        <div id="wbStatusBox" style="padding:7px 10px;border-radius:5px;font-size:12px;font-weight:500;background:#1f1214;border:1px solid #4c1d24;color:#fca5a5;text-align:center">
-          Belum Terhubung
-        </div>
-        <div class="row">
-          <button id="btnWebConnect" class="sm primary" style="flex:1">Hubungkan IDM-*</button>
-          <button id="btnWebDisconnect" class="sm danger">Putus</button>
-        </div>
-        <div class="section-title">Kontrol Panel</div>
-        <div class="row">
-          <button id="btnWbPowOn" class="sm" style="flex:1">ON</button>
-          <button id="btnWbPowOff" class="sm" style="flex:1">OFF</button>
-          <button id="btnWbFill" class="sm" style="flex:1">Fill Warna</button>
-        </div>
-        <div class="row-between">
-          <span style="font-size:11px;color:var(--muted)">Brightness</span>
-          <input type="range" id="wbBright" min="5" max="100" value="75" style="flex:1">
-          <button id="btnWbSetBright" class="sm">Set</button>
-        </div>
-        <div class="row">
-          <button id="btnWbSendFrame" class="sm primary" style="flex:1">Kirim Frame (PNG)</button>
-          <button id="btnWbSendGif" class="sm success" style="flex:1">Kirim Animasi (GIF)</button>
-        </div>
-        <label class="row" style="font-size:11px;color:var(--text);cursor:pointer;font-weight:500">
-          <input type="checkbox" id="chkWbLiveDraw"> Live Draw (kirim tiap klik piksel ke LED)
-        </label>
-        <details style="background:#0d0d10;border:1px solid var(--border);border-radius:5px;padding:6px 8px">
-          <summary style="cursor:pointer;font-size:11px;font-weight:500;color:var(--muted)">Pengaturan Lanjutan (MTU & Delay)</summary>
-          <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
-            <div class="row-between">
-              <label style="font-size:11px;color:var(--muted)">MTU Write (B)</label>
-              <input type="number" id="wbSubChunk" value="180" min="20" max="512" style="width:65px">
-              <label style="font-size:11px;color:var(--muted)">Delay (ms)</label>
-              <input type="number" id="wbDelay" value="15" min="0" max="200" style="width:55px">
-            </div>
-          </div>
-        </details>
-      </div>
-
-      <details style="background:#0d0d10;border:1px solid var(--border);border-radius:5px;padding:6px 8px">
-        <summary style="cursor:pointer;font-size:11px;font-weight:500;color:var(--muted)">
-          Log Bluetooth
-        </summary>
-        <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
-          <div class="row-between">
-            <span style="font-size:10px;color:var(--muted)">Catatan aktivitas BLE</span>
-            <button id="btnClearLog" class="sm" style="padding:2px 6px">Bersih</button>
-          </div>
-          <div class="log-box" id="btLog"></div>
-        </div>
-      </details>
+    <!-- Hidden BLE bridge controls delegated by Beranda -->
+    <div style="display:none">
+      <div class="note">Memerlukan <b>Chrome / Edge</b> di Windows atau <b>Android</b> (HTTPS).</div>
+      <div id="wbStatusBox">Belum Terhubung</div>
+      <button id="btnWebConnect">Hubungkan IDM-*</button>
+      <button id="btnWebDisconnect">Putus</button>
+      <button id="btnWbPowOn">ON</button>
+      <button id="btnWbPowOff">OFF</button>
     </div>
 
-    <!-- TAB 2: AI & Procedural Generators -->
-    <div id="tab-ai" class="tab-body">
-      <div class="section-title">Generator Animasi Offline</div>
+    <!-- TAB 1: Offline Effects & Text -->
+    <div id="tab-fx" class="tab-body">
+      <div class="section-title">Teks Berjalan</div>
       <div class="field">
-        <label>Teks Berjalan (Font Piksel 4×5)</label>
         <input type="text" id="genText" value="GDG UNM" maxlength="24">
         <div class="row">
           <select id="genTextMode" style="flex:1">
@@ -1338,7 +1396,10 @@
         <button id="btnGenPulse" class="sm">Pulse Frame Ini</button>
         <button id="btnGenTween" class="sm">Fade ke Next</button>
       </div>
+    </div>
 
+    <!-- TAB 2: AI Prompt Generator -->
+    <div id="tab-ai" class="tab-body">
       <div class="section-title">AI Prompt (Frame / Animasi)</div>
       <div class="field">
         <label>Prompt Pola Piksel / Animasi</label>
@@ -1371,44 +1432,42 @@
         <div><b style="color:#fff">Ekspor GIF LED:</b> Gunakan skala <b>1×</b> saat mengirim ke perangkat. Skala <b>16×</b> hanya untuk preview/sosmed.</div>
       </div>
     </div>
-  </aside>
-</main>
 
-<!-- TIMELINE PANEL -->
-<section class="timeline-panel">
-  <div class="panel">
-    <div class="timeline-controls">
+    <!-- TAB 0: Timeline Frame -->
+    <div id="tab-timeline" class="tab-body active">
+    <div class="section-title">Timeline Frame</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
       <div class="row">
         <button id="btnPrevFrame" class="sm" title="Frame Sebelumnya">⏮</button>
-        <button id="btnPlay" class="sm primary">▶ Play</button>
+        <button id="btnPlay" class="sm primary" style="flex:1">▶ Play</button>
         <button id="btnNextFrame" class="sm" title="Frame Berikutnya">⏭</button>
-        <span style="font-size:11px;color:var(--muted);margin-left:6px">FPS Global:</span>
-        <input type="range" id="fpsSlider" min="1" max="24" value="10" style="width:85px">
-        <span id="fpsVal" style="font-size:11px;font-weight:700;width:44px">10 FPS</span>
-        <button id="btnApplyFps" class="sm" title="Terapkan durasi FPS global ke semua frame">Set Semua</button>
       </div>
-
-      <div class="row">
-        <span style="font-size:11px;color:var(--muted)">Hold Frame Aktif (ms):</span>
-        <input type="number" id="frameDurInput" value="100" min="20" max="10000" step="10" style="width:72px">
+      <div class="row-between">
+        <span style="font-size:10px;color:var(--muted)">FPS</span>
+        <input type="range" id="fpsSlider" min="1" max="24" value="10" style="flex:1;min-width:60px">
+        <span id="fpsVal" style="font-size:10px;font-weight:700;width:38px;text-align:right">10 FPS</span>
+        <button id="btnApplyFps" class="sm" title="Terapkan durasi FPS global ke semua frame">Set</button>
+      </div>
+      <div class="row-between">
+        <span style="font-size:10px;color:var(--muted)">Hold (ms)</span>
+        <input type="number" id="frameDurInput" value="100" min="20" max="10000" step="10" style="width:62px">
         <button class="sm hold-btn" data-mult="2">2×</button>
         <button class="sm hold-btn" data-mult="5">5×</button>
-        <button class="sm hold-btn" data-val="1200">1200ms</button>
+        <button class="sm hold-btn" data-val="1200">1200</button>
       </div>
-
-      <div class="row">
-        <button id="btnAddFrame" class="sm success">+ Frame</button>
-        <button id="btnDupFrame" class="sm">⎘ Duplikat</button>
+      <div class="row" style="gap:4px">
+        <button id="btnAddFrame" class="sm success" style="flex:1">+ Frame</button>
+        <button id="btnDupFrame" class="sm">Duplikat</button>
         <button id="btnMoveL" class="sm" title="Geser Frame ke Kiri">←</button>
         <button id="btnMoveR" class="sm" title="Geser Frame ke Kanan">→</button>
-        <button id="btnRevFrames" class="sm" title="Balik Urutan Animasi">⇄ Balik</button>
+        <button id="btnRevFrames" class="sm" title="Balik Urutan Animasi">⇄</button>
         <button id="btnDelFrame" class="sm danger">Hapus</button>
       </div>
+      <div class="frame-strip" id="frameStrip" style="flex-wrap:wrap;max-height:220px;overflow-y:auto"></div>
     </div>
-
-    <div class="frame-strip" id="frameStrip"></div>
-  </div>
-</section>
+    </div>
+  </aside>
+</main>
 <footer style="text-align:center;font-size:11px;color:var(--muted);padding:6px 12px 14px 12px">
   &copy; 2026 <a href="https://github.com/nurhidayatdev" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">nurhidayatdev</a> &middot; PixelMatrix Studio
 </footer>
@@ -1457,6 +1516,18 @@
     <div class="row" style="justify-content:flex-end;margin-top:6px">
       <button id="btnConfirmCancel" class="sm">Batal</button>
       <button id="btnConfirmOk" class="sm danger">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM INPUT MODAL (replaces browser prompt) -->
+<div class="modal-backdrop" id="promptModal">
+  <div class="modal" style="width:min(400px, 100%)">
+    <div class="section-title" id="promptModalTitle">Masukkan Nama</div>
+    <input type="text" id="promptModalInput" placeholder="Ketik di sini..." style="width:100%;padding:9px;font-size:13px">
+    <div class="row" style="justify-content:flex-end;margin-top:6px">
+      <button id="btnPromptCancel" class="sm">Batal</button>
+      <button id="btnPromptOk" class="sm primary">Simpan</button>
     </div>
   </div>
 </div>
@@ -2360,8 +2431,32 @@ $("btnLoadPreset").onclick = () => {
   loadPresetObject(EMBEDDED_PRESETS[k]);
 };
 
+function showPromptModal(title, defaultVal = "") {
+  return new Promise(resolve => {
+    const modal = $("promptModal");
+    const input = $("promptModalInput");
+    $("promptModalTitle").textContent = title;
+    input.value = defaultVal;
+    modal.classList.add("open");
+    setTimeout(() => { input.focus(); input.select(); }, 30);
+    const cleanup = val => {
+      modal.classList.remove("open");
+      $("btnPromptOk").onclick = null;
+      $("btnPromptCancel").onclick = null;
+      input.onkeydown = null;
+      resolve(val);
+    };
+    $("btnPromptOk").onclick = () => cleanup(input.value);
+    $("btnPromptCancel").onclick = () => cleanup(null);
+    input.onkeydown = e => {
+      if (e.key === "Enter") cleanup(input.value);
+      if (e.key === "Escape") cleanup(null);
+    };
+  });
+}
+
 $("btnSavePreset").onclick = async () => {
-  const name = (prompt("Nama preset baru:") || "").trim();
+  const name = ((await showPromptModal("Nama preset baru:", "")) || "").trim();
   if (!name) return;
   const id = "p_" + Date.now();
   const payload = {
@@ -2407,7 +2502,7 @@ $("btnUpdatePreset").onclick = async () => {
   const id = k.slice(7);
   const custom = getCustomPresets();
   if (!custom[id]) { toast("Preset tidak ditemukan."); return; }
-  const newName = (prompt("Ubah nama preset (atau biarkan sama):", custom[id].name) || "").trim();
+  const newName = ((await showPromptModal("Ubah nama preset:", custom[id].name)) || "").trim();
   if (!newName) return;
   const payload = {
     name: newName,
@@ -2452,23 +2547,24 @@ $("btnDeletePreset").onclick = async () => {
   const custom = getCustomPresets();
   if (!custom[id]) return;
   const delName = custom[id].name;
-  if (!confirm(`Hapus preset "${delName}"?`)) return;
-  delete custom[id];
-  setCustomPresets(custom);
-  renderCustomPresetOptions("");
-  $("presetSelect").value = "";
-  if (fsDb) {
-    try {
-      await fsDb.collection("presets").doc(id).delete();
-      toast(`Preset "${delName}" dihapus dari Firebase.`);
-      logBt(`Firestore DELETE: ${delName}`, "ok");
-    } catch (e) {
-      toast(`Dihapus lokal (gagal di Firebase: ${e.message})`);
-      logBt("Firestore DELETE gagal: " + e.message, "err");
+  showConfirmModal(`Anda yakin ingin menghapus preset "${delName}"?`, async () => {
+    delete custom[id];
+    setCustomPresets(custom);
+    renderCustomPresetOptions("");
+    $("presetSelect").value = "";
+    if (fsDb) {
+      try {
+        await fsDb.collection("presets").doc(id).delete();
+        toast(`Preset "${delName}" dihapus dari Firebase.`);
+        logBt(`Firestore DELETE: ${delName}`, "ok");
+      } catch (e) {
+        toast(`Dihapus lokal (gagal di Firebase: ${e.message})`);
+        logBt("Firestore DELETE gagal: " + e.message, "err");
+      }
+    } else {
+      toast("Preset dihapus.");
     }
-  } else {
-    toast("Preset dihapus.");
-  }
+  });
 };
 
 renderCustomPresetOptions();
@@ -4001,6 +4097,18 @@ $("homeBright").oninput = (e) => {
 };
 $("homeBright").onchange = (e) => {
   $("wbBright").value = e.target.value;
+  if (state.webWriteChar) $("btnWbSetBright").click();
+};
+let wbBrightTimer = null;
+$("wbBright").oninput = (e) => {
+  $("homeBright").value = e.target.value;
+  $("homeBrightVal").textContent = e.target.value + "%";
+  if (wbBrightTimer) clearTimeout(wbBrightTimer);
+  wbBrightTimer = setTimeout(() => {
+    if (state.webWriteChar) $("btnWbSetBright").click();
+  }, 150);
+};
+$("wbBright").onchange = () => {
   if (state.webWriteChar) $("btnWbSetBright").click();
 };
 
