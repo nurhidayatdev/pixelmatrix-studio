@@ -3,41 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PixelMatrix Studio v2 — iDotMatrix LED Editor</title>
+<title>PixelMatrix Studio — iDotMatrix LED Editor</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0c0e'/%3E%3Crect x='4' y='4' width='5' height='5' rx='1' fill='%23EA4335'/%3E%3Crect x='10' y='4' width='5' height='5' rx='1' fill='%23EA4335'/%3E%3Crect x='17' y='4' width='5' height='5' rx='1' fill='%2334A853'/%3E%3Crect x='23' y='4' width='5' height='5' rx='1' fill='%2334A853'/%3E%3Crect x='4' y='10' width='5' height='5' rx='1' fill='%23EA4335'/%3E%3Crect x='23' y='10' width='5' height='5' rx='1' fill='%2334A853'/%3E%3Crect x='4' y='17' width='5' height='5' rx='1' fill='%234285F4'/%3E%3Crect x='23' y='17' width='5' height='5' rx='1' fill='%23FBBC05'/%3E%3Crect x='4' y='23' width='5' height='5' rx='1' fill='%234285F4'/%3E%3Crect x='10' y='23' width='5' height='5' rx='1' fill='%234285F4'/%3E%3Crect x='17' y='23' width='5' height='5' rx='1' fill='%23FBBC05'/%3E%3Crect x='23' y='23' width='5' height='5' rx='1' fill='%23FBBC05'/%3E%3C/svg%3E">
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <style>
   :root {
-    --bg: #020617;
-    --bg-panel: #0b1128;
-    --bg-card: #12183a;
-    --bg-elev: #1e1b4b;
-    --border: #312e81;
-    --border-bright: #4f46e5;
+    --bg: #0c0c0e;
+    --bg-panel: #131316;
+    --bg-card: #1a1a1f;
+    --bg-elev: #23232a;
+    --border: #2a2a32;
+    --border-bright: #3a3a45;
     --accent: #2563eb;
     --accent-hover: #3b82f6;
-    --cyan: #38bdf8;
-    --green: #34d399;
-    --amber: #fbbf24;
-    --red: #f87171;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --shadow: 3px 3px 0px #000000;
-    --shadow-sm: 2px 2px 0px #000000;
+    --cyan: #e4e4e7;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --text: #e4e4e7;
+    --muted: #8b8b96;
+    --shadow: none;
+    --shadow-sm: none;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     background: var(--bg);
     color: var(--text);
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
     font-size: 13px;
     line-height: 1.4;
     min-height: 100vh;
-  }
-  /* Subtle dot grid backdrop */
-  body {
-    background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
-    background-size: 20px 20px;
+    -webkit-font-smoothing: antialiased;
   }
 
   /* Header */
@@ -45,10 +42,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 10px 16px;
-    background: #070c22;
-    border-bottom: 2px solid var(--border-bright);
+    gap: 10px;
+    padding: 7px 12px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
     flex-wrap: wrap;
     position: sticky;
     top: 0;
@@ -60,33 +57,45 @@
     gap: 10px;
   }
   .brand-logo {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 2px;
     padding: 4px;
-    background: #020617;
-    border: 2px solid var(--cyan);
-    box-shadow: var(--shadow-sm);
+    background: #050506;
+    border: 1px solid var(--border-bright);
+    border-radius: 5px;
   }
   .brand-logo span { display: block; border-radius: 1px; }
   .brand h1 {
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 0.3px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     color: #fff;
   }
   .brand .sub {
     font-size: 11px;
-    color: var(--cyan);
-    font-weight: 600;
+    color: var(--muted);
+    font-weight: 400;
   }
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
+  }
+
+  /* Inline SVG icon helper */
+  .ico {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
   }
 
   /* Buttons & inputs */
@@ -95,16 +104,15 @@
     font-size: 12px;
     color: var(--text);
     background: var(--bg-card);
-    border: 2px solid var(--border);
-    border-radius: 4px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
     padding: 6px 10px;
     outline: none;
   }
   button {
     cursor: pointer;
-    font-weight: 700;
-    box-shadow: var(--shadow-sm);
-    transition: transform 0.06s, background 0.12s, border-color 0.12s;
+    font-weight: 500;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -112,41 +120,43 @@
     white-space: nowrap;
   }
   button:hover:not(:disabled) {
-    border-color: var(--cyan);
+    border-color: var(--border-bright);
     background: var(--bg-elev);
+    color: #fff;
   }
   button:active:not(:disabled) {
-    transform: translate(1px, 1px);
-    box-shadow: 1px 1px 0 #000;
+    background: #2b2b34;
   }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
   button.primary {
     background: var(--accent);
-    border-color: var(--cyan);
+    border-color: var(--accent);
     color: #fff;
   }
-  button.primary:hover:not(:disabled) { background: var(--accent-hover); }
-  button.success { background: #065f46; border-color: var(--green); color: #ecfdf5; }
-  button.danger { background: #7f1d1d; border-color: var(--red); color: #fef2f2; }
-  button.warn { background: #78350f; border-color: var(--amber); color: #fffbeb; }
+  button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  button.success { background: #14532d; border-color: #166534; color: #dcfce7; }
+  button.success:hover:not(:disabled) { background: #166534; border-color: #15803d; }
+  button.danger { background: #2c1416; border-color: #5c2024; color: #fca5a5; }
+  button.danger:hover:not(:disabled) { background: #3f1a1d; border-color: #7f1d1d; color: #fecaca; }
+  button.warn { background: #35270b; border-color: #6b4e16; color: #fde68a; }
   button.active {
     background: var(--accent);
-    border-color: var(--cyan);
+    border-color: var(--accent);
     color: #fff;
   }
-  button.sm { padding: 4px 7px; font-size: 11px; }
+  button.sm { padding: 4px 8px; font-size: 11px; }
   select, input[type="text"], input[type="number"], input[type="password"], textarea {
-    background: #060b1f;
+    background: #0d0d10;
   }
   input[type="text"]:focus, input[type="number"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
-    border-color: var(--cyan);
+    border-color: var(--accent);
   }
-  input[type="range"] { accent-color: var(--cyan); cursor: pointer; }
+  input[type="range"] { accent-color: var(--accent); cursor: pointer; }
   input[type="color"] {
-    width: 36px;
-    height: 30px;
-    border: 2px solid var(--border-bright);
-    border-radius: 4px;
+    width: 34px;
+    height: 28px;
+    border: 1px solid var(--border-bright);
+    border-radius: 5px;
     background: #000;
     cursor: pointer;
     padding: 0;
@@ -155,35 +165,106 @@
   /* Main layout */
   .workspace {
     display: grid;
-    grid-template-columns: 230px minmax(360px, 1fr) 330px;
-    gap: 12px;
-    padding: 12px 16px;
-    max-width: 1620px;
+    grid-template-columns: 230px minmax(360px, 1fr) 296px;
+    gap: 10px;
+    padding: 10px 12px;
+    max-width: 1400px;
     margin: 0 auto;
-    align-items: start;
+    align-items: stretch;
   }
-  @media (max-width: 1180px) {
+  @media (max-width: 1120px) {
     .workspace { grid-template-columns: 1fr; }
+    .canvas-card { order: -1; }
+  }
+  @media (max-width: 640px) {
+    header {
+      padding: 8px 10px;
+      gap: 8px;
+    }
+    .header-actions {
+      width: 100%;
+      gap: 4px;
+    }
+    .header-actions select {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+    .header-actions button {
+      flex: 1 1 auto;
+      padding: 5px 6px;
+      font-size: 11px;
+    }
+    .workspace {
+      padding: 8px;
+      gap: 8px;
+    }
+    .panel, .canvas-card {
+      padding: 8px;
+    }
+    .bezel {
+      width: 100%;
+      max-width: 100%;
+      padding: 6px;
+    }
+    #pixelCanvas {
+      width: 100% !important;
+      max-width: 448px;
+      height: auto !important;
+    }
+    .canvas-topbar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .canvas-topbar .row {
+      justify-content: space-between;
+    }
+    .canvas-status {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .timeline-panel {
+      padding: 0 8px;
+      margin-bottom: 10px;
+    }
+    .timeline-controls {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .timeline-controls .row {
+      justify-content: space-between;
+    }
+    .modal {
+      padding: 12px;
+    }
+    .tool-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .toast {
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      text-align: center;
+    }
   }
 
   .panel {
     background: var(--bg-panel);
-    border: 2px solid var(--border);
-    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 12px;
+    padding: 10px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
   }
   .section-title {
-    font-size: 11px;
-    font-weight: 800;
+    font-size: 10px;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: var(--cyan);
+    letter-spacing: 0.07em;
+    color: var(--muted);
     border-bottom: 1px solid var(--border);
-    padding-bottom: 5px;
+    padding-bottom: 4px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -191,7 +272,7 @@
   .tool-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
+    gap: 5px;
   }
   .tool-grid-4 {
     display: grid;
@@ -206,25 +287,25 @@
   .swatch {
     width: 100%;
     aspect-ratio: 1;
-    border: 2px solid #0f172a;
+    border: 1px solid #27272a;
     border-radius: 3px;
     cursor: pointer;
-    transition: transform 0.08s;
+    transition: transform 0.08s, border-color 0.08s;
   }
-  .swatch:hover { transform: scale(1.12); border-color: #fff; }
-  .swatch.selected { border-color: var(--cyan); box-shadow: 0 0 0 1px #000; transform: scale(1.08); }
+  .swatch:hover { transform: scale(1.1); border-color: #fff; }
+  .swatch.selected { border-color: #fff; box-shadow: 0 0 0 1px #000; transform: scale(1.06); }
 
   /* Center canvas area */
   .canvas-card {
     background: var(--bg-panel);
-    border: 2px solid var(--border-bright);
-    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 14px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    justify-content: space-between;
+    gap: 10px;
   }
   .canvas-topbar {
     width: 100%;
@@ -232,14 +313,13 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
   }
   .bezel {
-    background: #000;
-    padding: 14px;
-    border: 3px solid #1e293b;
-    border-radius: 10px;
-    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.9), 0 0 26px rgba(37, 99, 235, 0.16);
+    background: #050506;
+    padding: 8px;
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -264,50 +344,51 @@
   .pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 2px 8px;
-    border-radius: 999px;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 4px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 500;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   }
   .dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--red);
     display: inline-block;
   }
-  .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.on { background: var(--green); }
 
   /* Timeline */
   .timeline-panel {
-    max-width: 1620px;
-    margin: 0 auto 16px auto;
-    padding: 0 16px;
+    max-width: 1400px;
+    margin: 0 auto 12px auto;
+    padding: 0 12px;
   }
   .timeline-controls {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
   }
   .frame-strip {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     overflow-x: auto;
-    padding: 8px 4px 10px 4px;
-    background: #040817;
-    border: 2px solid var(--border);
-    border-radius: 4px;
-    min-height: 108px;
+    padding: 6px;
+    background: #0a0a0c;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    min-height: 82px;
   }
   .frame-card {
     flex: 0 0 auto;
     background: var(--bg-card);
-    border: 2px solid var(--border);
+    border: 1px solid var(--border);
     border-radius: 4px;
     padding: 4px;
     display: flex;
@@ -315,25 +396,26 @@
     align-items: center;
     gap: 3px;
     cursor: pointer;
-    box-shadow: var(--shadow-sm);
-    width: 78px;
+    width: 72px;
+    transition: border-color 0.1s;
   }
+  .frame-card:hover { border-color: var(--border-bright); }
   .frame-card.active {
-    border-color: var(--cyan);
-    background: #172554;
-    box-shadow: 0 0 0 1px var(--cyan), var(--shadow-sm);
+    border-color: var(--accent);
+    background: #172033;
   }
   .frame-card canvas {
     background: #000;
-    border: 1px solid #1e293b;
+    border: 1px solid #222228;
     image-rendering: pixelated;
-    width: 56px;
-    height: 56px;
+    width: 52px;
+    height: 52px;
   }
   .frame-card .f-meta {
     font-size: 10px;
     color: var(--muted);
-    font-weight: 700;
+    font-weight: 500;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     text-align: center;
     width: 100%;
     white-space: nowrap;
@@ -347,6 +429,24 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
+    background: #0c0c0f;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .tabs button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 6px;
+  }
+  .tabs button:hover:not(:disabled) {
+    background: var(--bg-card);
+    color: var(--text);
+  }
+  .tabs button.active {
+    background: var(--bg-elev);
+    color: #fff;
   }
   .subtabs {
     display: grid;
@@ -359,18 +459,18 @@
   .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .row-between { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .field { display: flex; flex-direction: column; gap: 4px; }
-  .field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .field label { font-size: 11px; color: var(--muted); font-weight: 500; }
 
   .log-box {
-    background: #020617;
-    border: 2px solid var(--border);
+    background: #09090b;
+    border: 1px solid var(--border);
     border-radius: 4px;
     padding: 8px;
-    font-family: Consolas, "Courier New", monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     font-size: 11px;
     height: 120px;
     overflow-y: auto;
-    color: #93c5fd;
+    color: #a1a1aa;
     white-space: pre-wrap;
     word-break: break-word;
   }
@@ -379,11 +479,21 @@
   .log-err { color: var(--red); }
 
   .note {
-    background: rgba(30, 27, 75, 0.7);
-    border-left: 3px solid var(--amber);
-    padding: 6px 8px;
+    background: #17171c;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--border-bright);
+    padding: 7px 9px;
     font-size: 11px;
-    color: #fde68a;
+    color: #b4b4be;
+    border-radius: 4px;
+    line-height: 1.45;
+  }
+  .note code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 10.5px;
+    color: #e4e4e7;
+    background: #0c0c0f;
+    padding: 1px 4px;
     border-radius: 3px;
   }
 
@@ -391,23 +501,26 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    background: #040817;
-    border: 2px solid var(--border);
-    border-radius: 4px;
+    background: #0a0a0c;
+    border: 1px solid var(--border);
+    border-radius: 5px;
     padding: 8px;
   }
   #miniPreview {
     background: #000;
-    border: 2px solid #1e293b;
+    border: 1px solid #222228;
     image-rendering: pixelated;
-    border-radius: 4px;
+    border-radius: 3px;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
   }
 
   /* Modal for Export / ASCII */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.8);
+    background: rgba(0, 0, 0, 0.72);
     display: none;
     align-items: center;
     justify-content: center;
@@ -417,9 +530,8 @@
   .modal-backdrop.open { display: flex; }
   .modal {
     background: var(--bg-panel);
-    border: 2px solid var(--cyan);
-    box-shadow: 6px 6px 0 #000;
-    border-radius: 6px;
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
     padding: 16px;
     width: min(560px, 100%);
     display: flex;
@@ -430,23 +542,285 @@
     position: fixed;
     bottom: 18px;
     right: 18px;
-    background: #1e1b4b;
-    border: 2px solid var(--cyan);
+    background: var(--bg-elev);
+    border: 1px solid var(--border-bright);
     color: #fff;
-    padding: 8px 14px;
-    border-radius: 4px;
-    box-shadow: var(--shadow);
-    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 500;
     font-size: 12px;
     z-index: 300;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s;
+    transition: opacity 0.18s;
   }
   .toast.show { opacity: 1; }
+
+  /* Home / Dashboard View */
+  #homeView {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .home-banner {
+    background: #070709;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    overflow: hidden;
+  }
+  .home-banner-text h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .home-banner-text p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .home-banner-art {
+    display: grid;
+    grid-template-columns: repeat(16, 10px);
+    grid-template-rows: repeat(5, 10px);
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .home-banner-art span {
+    border-radius: 2px;
+    background: #141418;
+  }
+  @media (max-width: 640px) {
+    .home-banner {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 12px 14px;
+    }
+    .home-banner-art {
+      grid-template-columns: repeat(16, 8px);
+      grid-template-rows: repeat(5, 8px);
+      gap: 2px;
+    }
+  }
+  .home-body {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 780px) {
+    .home-banner {
+    background: #070709;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    overflow: hidden;
+  }
+  .home-banner-text h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .home-banner-text p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .home-banner-art {
+    display: grid;
+    grid-template-columns: repeat(16, 10px);
+    grid-template-rows: repeat(5, 10px);
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .home-banner-art span {
+    border-radius: 2px;
+    background: #141418;
+  }
+  @media (max-width: 640px) {
+    .home-banner {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 12px 14px;
+    }
+    .home-banner-art {
+      grid-template-columns: repeat(16, 8px);
+      grid-template-rows: repeat(5, 8px);
+      gap: 2px;
+    }
+  }
+  .home-body { grid-template-columns: 1fr; }
+  }
+  .home-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    flex-wrap: wrap;
+  }
+  .home-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .home-power-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .home-power-row button {
+    padding: 13px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 7px;
+  }
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .preset-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .preset-item:hover {
+    border-color: var(--border-bright);
+    background: #1f1f26;
+  }
+  .preset-item-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .preset-thumb {
+    width: 48px;
+    height: 48px;
+    background: #050506;
+    border: 1px solid var(--border-bright);
+    border-radius: 5px;
+    image-rendering: pixelated;
+    flex-shrink: 0;
+  }
+  .preset-item-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .preset-item-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .preset-item-meta {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    margin-top: 2px;
+  }
 </style>
 </head>
 <body>
+
+<!-- HOME / DASHBOARD VIEW -->
+<div id="homeView">
+  <div class="home-header">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <span style="background:#EA4335"></span><span style="background:#EA4335"></span><span style="background:#34A853"></span><span style="background:#34A853"></span>
+        <span style="background:#EA4335"></span><span style="background:#000"></span><span style="background:#000"></span><span style="background:#34A853"></span>
+        <span style="background:#4285F4"></span><span style="background:#000"></span><span style="background:#000"></span><span style="background:#FBBC05"></span>
+        <span style="background:#4285F4"></span><span style="background:#4285F4"></span><span style="background:#FBBC05"></span><span style="background:#FBBC05"></span>
+      </div>
+      <div>
+        <h1>PixelMatrix Studio</h1>
+        <div class="sub">Kontrol Panel LED iDotMatrix</div>
+      </div>
+    </div>
+    <div class="row">
+      <span class="pill"><span class="dot" id="homeBtDot"></span> <span id="homeBtText">Belum Terhubung</span></span>
+      <button id="btnOpenEditor" class="sm primary">Buka Editor</button>
+    </div>
+  </div>
+
+  <div class="home-banner">
+    <div class="home-banner-text">
+      <h2>Panel LED 16×16</h2>
+      <p>Pilih preset untuk langsung dijalankan, atau buka editor untuk membuat animasi baru.</p>
+    </div>
+    <div class="home-banner-art" id="homeBannerArt" aria-hidden="true"></div>
+  </div>
+
+  <div class="home-body">
+  <div class="home-card">
+    <div class="section-title">Kontrol Perangkat</div>
+    <div class="row">
+      <button id="btnHomeConnect" class="sm primary" style="flex:1">Hubungkan IDM-*</button>
+      <button id="btnHomeDisconnect" class="sm danger">Putus</button>
+    </div>
+    <div class="home-power-row">
+      <button id="btnHomeOn" class="success">ON</button>
+      <button id="btnHomeOff" class="danger">OFF</button>
+    </div>
+    <div class="field">
+      <div class="row-between">
+        <span style="font-size:11px;color:var(--muted)">Kecerahan</span>
+        <span id="homeBrightVal" style="font-size:11px;font-family:ui-monospace,monospace;color:#fff">75%</span>
+      </div>
+      <div class="row">
+        <input type="range" id="homeBright" min="5" max="100" value="75" style="flex:1">
+        <button id="btnHomeSetBright" class="sm">Set</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-card">
+    <div class="section-title">
+      <span>Pilih Preset</span>
+      <button id="btnHomeNewAnim" class="sm">+ Buat Baru</button>
+    </div>
+    <div id="homePresetGrid" class="preset-grid">
+      <div style="font-size:12px;color:var(--muted)">Memuat daftar preset...</div>
+    </div>
+  </div>
+  </div><!-- /.home-body -->
+
+  <footer style="text-align:center;font-size:11px;color:var(--muted);padding:8px 0 4px 0;border-top:1px solid var(--border);margin-top:4px">
+    &copy; 2026 <a href="https://github.com/nurhidayatdev" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">nurhidayatdev</a> &middot; PixelMatrix Studio
+  </footer>
+</div>
+
+<!-- EDITOR VIEW -->
+<div id="editorView" style="display:none">
 
 <header>
   <div class="brand">
@@ -457,29 +831,25 @@
       <span style="background:#4285F4"></span><span style="background:#4285F4"></span><span style="background:#FBBC05"></span><span style="background:#FBBC05"></span>
     </div>
     <div>
-      <h1>PixelMatrix Studio v2</h1>
-      <div class="sub">Editor Animasi LED iDotMatrix 16×16 / 32×32 • Offline Ready</div>
+      <h1>PixelMatrix Studio</h1>
+      <div class="sub">iDotMatrix LED Editor</div>
     </div>
   </div>
 
   <div class="header-actions">
-    <span style="font-size:12px;font-weight:700;color:var(--muted);padding:0 4px">16 × 16</span>
-    <select id="presetSelect" title="Muat preset animasi siap pakai">
-      <option value="">— Pilih Preset —</option>
-      <optgroup label="Preset Bawaan">
-        <option value="gdg">GDG &lt; &gt; Dynamic (32 frame)</option>
-        <option value="yaya">YAYA Monogram (30 frame)</option>
-        <option value="tech12">12 Produk Tech Google (12 slide)</option>
-      </optgroup>
-      <optgroup id="customPresetGroup" label="Preset Saya"></optgroup>
+    <button id="btnBackHome" class="sm">Beranda</button>
+    <span style="font-size:11px;font-weight:500;color:var(--muted);padding:0 4px;font-family:ui-monospace,monospace">16x16</span>
+    <select id="presetSelect" title="Muat preset animasi dari database">
+      <option value="">-- Pilih Preset --</option>
+      <optgroup id="customPresetGroup" label="Daftar Preset"></optgroup>
     </select>
     <button id="btnLoadPreset" class="sm primary">Muat</button>
-    <button id="btnSavePreset" class="sm success" title="Simpan kreasi sebagai preset baru">💾 Simpan</button>
-    <button id="btnUpdatePreset" class="sm" title="Perbarui nama/isi preset yang dipilih">✏️ Update</button>
-    <button id="btnDeletePreset" class="sm danger" title="Hapus preset saya yang dipilih">🗑</button>
-    <button id="btnImportFile" class="sm">Impor JSON/PNG</button>
+    <button id="btnSavePreset" class="sm" title="Simpan kreasi sebagai preset baru">Simpan</button>
+    <button id="btnUpdatePreset" class="sm" title="Perbarui nama/isi preset yang dipilih">Update</button>
+    <button id="btnDeletePreset" class="sm danger" title="Hapus preset yang dipilih">Hapus</button>
+    <button id="btnImportFile" class="sm">Impor</button>
     <input type="file" id="fileImporter" accept=".json,.png,.jpg,.jpeg,.webp" hidden>
-    <button id="btnExportModal" class="sm success">Ekspor…</button>
+    <button id="btnExportModal" class="sm primary">Ekspor</button>
   </div>
 </header>
 
@@ -488,34 +858,38 @@
   <aside class="panel">
     <div class="section-title">Alat Gambar <span>Shortcut</span></div>
     <div class="tool-grid" id="toolGrid">
-      <button data-tool="pencil" class="active">✏️ Pensil (B)</button>
-      <button data-tool="eraser">🧽 Hapus (E)</button>
-      <button data-tool="fill">🪣 Isi (G)</button>
-      <button data-tool="eyedrop">💉 Pipet (I)</button>
-      <button data-tool="line">╱ Garis (L)</button>
-      <button data-tool="rect">▢ Kotak (R)</button>
-      <button data-tool="circle">◯ Lingkar (C)</button>
-      <button id="btnUndo" title="Undo (Ctrl+Z)">↶ Undo</button>
-      <button id="btnRedo" title="Redo (Ctrl+Y)">↷ Redo</button>
-      <button id="btnClear" class="danger">🗑 Bersih</button>
+      <button data-tool="pencil" class="active">Pensil (B)</button>
+      <button data-tool="eraser">Hapus (E)</button>
+      <button data-tool="fill">Isi (G)</button>
+      <button data-tool="eyedrop">Pipet (I)</button>
+      <button data-tool="line">Garis (L)</button>
+      <button data-tool="rect">Kotak (R)</button>
+      <button data-tool="circle">Lingkar (C)</button>
+      <button id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
+      <button id="btnRedo" title="Redo (Ctrl+Y)">Redo</button>
+      <button id="btnClear" class="danger">Bersihkan</button>
     </div>
 
-    <div class="section-title">Transformasi Frame</div>
-    <div class="tool-grid-4">
-      <button id="btnShiftU" class="sm" title="Geser Atas">▲</button>
-      <button id="btnShiftD" class="sm" title="Geser Bawah">▼</button>
-      <button id="btnShiftL" class="sm" title="Geser Kiri">◀</button>
-      <button id="btnShiftR" class="sm" title="Geser Kanan">▶</button>
-    </div>
-    <div class="tool-grid">
-      <button id="btnMirrorX" class="sm">↔ Mirror X</button>
-      <button id="btnMirrorY" class="sm">↕ Mirror Y</button>
-      <button id="btnRotate" class="sm">↻ Putar 90°</button>
-      <button id="btnInvert" class="sm">◐ Invert</button>
-    </div>
-    <label class="row" style="font-size:11px;color:var(--muted);cursor:pointer">
-      <input type="checkbox" id="chkWrapShift" checked> Wrap-around saat geser
-    </label>
+    <details style="width:100%;border:1px solid var(--border);border-radius:5px;padding:6px 8px;background:#0e0e11">
+      <summary style="cursor:pointer;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em">Transformasi Frame</summary>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+        <div class="tool-grid-4">
+          <button id="btnShiftU" class="sm" title="Geser Atas">▲</button>
+          <button id="btnShiftD" class="sm" title="Geser Bawah">▼</button>
+          <button id="btnShiftL" class="sm" title="Geser Kiri">◀</button>
+          <button id="btnShiftR" class="sm" title="Geser Kanan">▶</button>
+        </div>
+        <div class="tool-grid">
+          <button id="btnMirrorX" class="sm">Mirror X</button>
+          <button id="btnMirrorY" class="sm">Mirror Y</button>
+          <button id="btnRotate" class="sm">Putar 90°</button>
+          <button id="btnInvert" class="sm">Invert</button>
+        </div>
+        <label class="row" style="font-size:11px;color:var(--muted);cursor:pointer">
+          <input type="checkbox" id="chkWrapShift" checked> Wrap-around saat geser
+        </label>
+      </div>
+    </details>
 
     <div class="section-title">Warna Aktif</div>
     <div class="row-between">
@@ -529,17 +903,19 @@
     <div class="section-title">Palet Cepat</div>
     <div class="palette" id="paletteGrid"></div>
 
-    <div class="section-title">Mini Preview LED Live</div>
-    <div class="preview-wrap">
-      <canvas id="miniPreview" width="80" height="80"></canvas>
-      <div style="font-size:11px;color:var(--muted)">
-        <div id="previewInfo" style="color:#fff;font-weight:700">16×16 • 1 frame</div>
-        <div id="totalDurInfo">Total durasi: 100 ms</div>
-        <div style="margin-top:4px;display:flex;gap:4px">
-          <button id="btnCopyAscii" class="sm">Salin ASCII</button>
+    <details style="width:100%;border:1px solid var(--border);border-radius:5px;padding:6px 8px;background:#0e0e11">
+      <summary style="cursor:pointer;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em">Mini Preview LED</summary>
+      <div class="preview-wrap" style="margin-top:8px;border:none;padding:2px 0;background:transparent">
+        <canvas id="miniPreview" width="80" height="80"></canvas>
+        <div style="font-size:11px;color:var(--muted)">
+          <div id="previewInfo" style="color:#fff;font-weight:600">16×16 • 1 frame</div>
+          <div id="totalDurInfo">Total durasi: 100 ms</div>
+          <div style="margin-top:4px;display:flex;gap:4px">
+            <button id="btnCopyAscii" class="sm">Salin ASCII</button>
+          </div>
         </div>
       </div>
-    </div>
+    </details>
   </aside>
 
   <!-- CENTER: Canvas -->
@@ -550,18 +926,25 @@
           <input type="checkbox" id="chkGrid" checked> Grid
         </label>
         <label class="row" style="font-size:11px;color:var(--muted);cursor:pointer">
-          <input type="checkbox" id="chkLedRound"> LED Bulat & Glow
+          <input type="checkbox" id="chkLedRound"> LED Bulat
         </label>
-        <label class="row" style="font-size:11px;color:var(--muted);cursor:pointer">
-          <input type="checkbox" id="chkOnion"> Onion Skin
-        </label>
-        <input type="range" id="onionOpacity" min="10" max="65" value="30" style="width:70px" title="Opasitas Onion Skin">
       </div>
-      <div class="row">
-        <span style="font-size:11px;color:var(--muted)">Simulasi Cahaya</span>
-        <input type="range" id="simBright" min="15" max="100" value="100" style="width:76px">
-        <span id="simBrightVal" style="font-size:11px;font-weight:700;width:30px">100%</span>
-      </div>
+      <details style="position:relative">
+        <summary style="cursor:pointer;list-style:none;font-size:11px;font-weight:500;color:var(--text);background:var(--bg-card);border:1px solid var(--border);border-radius:5px;padding:3px 8px">Opsi Preview</summary>
+        <div style="position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:220px;background:var(--bg-panel);border:1px solid var(--border-bright);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px">
+          <div class="row-between">
+            <label class="row" style="font-size:11px;color:var(--text);cursor:pointer">
+              <input type="checkbox" id="chkOnion"> Onion Skin
+            </label>
+            <input type="range" id="onionOpacity" min="10" max="65" value="30" style="width:90px" title="Opasitas Onion Skin">
+          </div>
+          <div class="row-between">
+            <span style="font-size:11px;color:var(--muted)">Simulasi Cahaya</span>
+            <span id="simBrightVal" style="font-size:11px;font-weight:600">100%</span>
+          </div>
+          <input type="range" id="simBright" min="15" max="100" value="100" style="width:100%">
+        </div>
+      </details>
     </div>
 
     <div class="bezel">
@@ -583,9 +966,9 @@
   <!-- RIGHT PANEL: Bluetooth / AI / Export Quick -->
   <aside class="panel">
     <div class="tabs">
-      <button class="sm active" data-tab="tab-bt">📡 Bluetooth</button>
-      <button class="sm" data-tab="tab-ai">✨ AI / Gen</button>
-      <button class="sm" data-tab="tab-info">ℹ️ Protokol</button>
+      <button class="sm active" data-tab="tab-bt">Bluetooth</button>
+      <button class="sm" data-tab="tab-ai">Generator</button>
+      <button class="sm" data-tab="tab-info">Protokol</button>
     </div>
 
     <!-- TAB 1: Bluetooth (Web Bluetooth Only) -->
@@ -594,17 +977,17 @@
         <div class="note">
           Memerlukan <b>Chrome / Edge</b> di Windows atau <b>Android</b> (HTTPS).
         </div>
-        <div id="wbStatusBox" style="padding:7px 10px;border-radius:6px;font-size:12px;font-weight:700;background:#1e1b2e;border:1px solid #ef4444;color:#fca5a5;text-align:center">
-          🔴 Belum Terhubung
+        <div id="wbStatusBox" style="padding:7px 10px;border-radius:5px;font-size:12px;font-weight:500;background:#1f1214;border:1px solid #4c1d24;color:#fca5a5;text-align:center">
+          Belum Terhubung
         </div>
         <div class="row">
-          <button id="btnWebConnect" class="sm primary" style="flex:1">🔗 Pair & Hubungkan IDM-*</button>
+          <button id="btnWebConnect" class="sm primary" style="flex:1">Hubungkan IDM-*</button>
           <button id="btnWebDisconnect" class="sm danger">Putus</button>
         </div>
         <div class="section-title">Kontrol Panel</div>
         <div class="row">
-          <button id="btnWbPowOn" class="sm" style="flex:1">⏻ ON</button>
-          <button id="btnWbPowOff" class="sm" style="flex:1">⏻ OFF</button>
+          <button id="btnWbPowOn" class="sm" style="flex:1">ON</button>
+          <button id="btnWbPowOff" class="sm" style="flex:1">OFF</button>
           <button id="btnWbFill" class="sm" style="flex:1">Fill Warna</button>
         </div>
         <div class="row-between">
@@ -613,14 +996,14 @@
           <button id="btnWbSetBright" class="sm">Set</button>
         </div>
         <div class="row">
-          <button id="btnWbSendFrame" class="sm primary" style="flex:1">📤 Kirim Frame (PNG)</button>
-          <button id="btnWbSendGif" class="sm success" style="flex:1">🎞 Kirim Animasi (GIF)</button>
+          <button id="btnWbSendFrame" class="sm primary" style="flex:1">Kirim Frame (PNG)</button>
+          <button id="btnWbSendGif" class="sm success" style="flex:1">Kirim Animasi (GIF)</button>
         </div>
-        <label class="row" style="font-size:11px;color:var(--cyan);cursor:pointer;font-weight:700">
+        <label class="row" style="font-size:11px;color:var(--text);cursor:pointer;font-weight:500">
           <input type="checkbox" id="chkWbLiveDraw"> Live Draw (kirim tiap klik piksel ke LED)
         </label>
-        <details style="background:#060b1f;border:1px solid var(--border);border-radius:4px;padding:6px">
-          <summary style="cursor:pointer;font-size:11px;font-weight:700;color:var(--muted)">Pengaturan Lanjutan (MTU & Delay)</summary>
+        <details style="background:#0d0d10;border:1px solid var(--border);border-radius:5px;padding:6px 8px">
+          <summary style="cursor:pointer;font-size:11px;font-weight:500;color:var(--muted)">Pengaturan Lanjutan (MTU & Delay)</summary>
           <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
             <div class="row-between">
               <label style="font-size:11px;color:var(--muted)">MTU Write (B)</label>
@@ -632,14 +1015,14 @@
         </details>
       </div>
 
-      <details style="background:#060b1f;border:1px solid var(--border);border-radius:4px;padding:6px">
-        <summary style="cursor:pointer;font-size:11px;font-weight:700;color:var(--muted)">
+      <details style="background:#0d0d10;border:1px solid var(--border);border-radius:5px;padding:6px 8px">
+        <summary style="cursor:pointer;font-size:11px;font-weight:500;color:var(--muted)">
           Log Bluetooth
         </summary>
         <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
           <div class="row-between">
             <span style="font-size:10px;color:var(--muted)">Catatan aktivitas BLE</span>
-            <button id="btnClearLog" class="sm" style="padding:1px 5px">Bersih</button>
+            <button id="btnClearLog" class="sm" style="padding:2px 6px">Bersih</button>
           </div>
           <div class="log-box" id="btLog"></div>
         </div>
@@ -664,14 +1047,14 @@
 
       <div class="section-title">Efek Otomatis</div>
       <div class="tool-grid">
-        <button id="btnGenWave" class="sm">🌊 Color Wave (16f)</button>
-        <button id="btnGenMatrix" class="sm">🌧 Matrix Rain (18f)</button>
-        <button id="btnGenPulse" class="sm">💓 Pulse Frame Ini</button>
-        <button id="btnGenTween" class="sm">✨ Fade ke Next</button>
+        <button id="btnGenWave" class="sm">Color Wave (16f)</button>
+        <button id="btnGenMatrix" class="sm">Matrix Rain (18f)</button>
+        <button id="btnGenPulse" class="sm">Pulse Frame Ini</button>
+        <button id="btnGenTween" class="sm">Fade ke Next</button>
       </div>
 
       <div class="section-title">AI Frame Prompt (Opsional Gemini API)</div>
-      <div class="note" style="border-color:var(--cyan);color:#bae6fd">
+      <div class="note">
         Opsional: masukkan API key Gemini milik sendiri (tersimpan hanya di <code>localStorage</code> lokal). Tanpa key pun semua generator offline di atas tetap jalan.
       </div>
       <div class="field">
@@ -681,7 +1064,7 @@
       <div class="field">
         <label>Prompt Pola Piksel</label>
         <textarea id="aiPrompt" rows="2" placeholder="Contoh: hati merah berkilau di tengah latar hitam"></textarea>
-        <button id="btnAiGenerate" class="sm primary">✨ Minta AI Buat 1 Frame</button>
+        <button id="btnAiGenerate" class="sm primary">Buat 1 Frame dengan AI</button>
       </div>
     </div>
 
@@ -741,6 +1124,10 @@
     <div class="frame-strip" id="frameStrip"></div>
   </div>
 </section>
+<footer style="text-align:center;font-size:11px;color:var(--muted);padding:6px 12px 14px 12px">
+  &copy; 2026 <a href="https://github.com/nurhidayatdev" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">nurhidayatdev</a> &middot; PixelMatrix Studio
+</footer>
+</div><!-- /#editorView -->
 
 <!-- EXPORT MODAL -->
 <div class="modal-backdrop" id="exportModal">
@@ -762,10 +1149,10 @@
       </select>
     </div>
     <div class="tool-grid">
-      <button id="btnExpGif" class="primary">🎞 Download GIF89a (Hold-Frame)</button>
-      <button id="btnExpPng">🖼 Download PNG Frame Aktif</button>
-      <button id="btnExpJson">📄 Download JSON Proyek</button>
-      <button id="btnExpSheet">🧩 Download Sprite Sheet PNG</button>
+      <button id="btnExpGif" class="primary">Download GIF89a (Hold-Frame)</button>
+      <button id="btnExpPng">Download PNG Frame Aktif</button>
+      <button id="btnExpJson">Download JSON Proyek</button>
+      <button id="btnExpSheet">Download Sprite Sheet PNG</button>
     </div>
     <div class="field">
       <label>Panduan ASCII Frame Aktif</label>
@@ -895,19 +1282,19 @@ function setBleBadge(connected, label) {
   const box = $("wbStatusBox");
   if (box) {
     if (!navigator.bluetooth) {
-      box.textContent = "⚠️ Browser tidak mendukung Web Bluetooth";
-      box.style.background = "#2a1f05";
-      box.style.borderColor = "#f59e0b";
+      box.textContent = "Browser tidak mendukung Web Bluetooth";
+      box.style.background = "#261c0a";
+      box.style.borderColor = "#785312";
       box.style.color = "#fcd34d";
     } else if (connected) {
-      box.textContent = `🟢 ${label || "Terhubung"} — Siap dipakai`;
-      box.style.background = "#052e16";
-      box.style.borderColor = "#22c55e";
+      box.textContent = `${label || "Terhubung"} — Siap dipakai`;
+      box.style.background = "#0d2415";
+      box.style.borderColor = "#166534";
       box.style.color = "#86efac";
     } else {
-      box.textContent = `🔴 ${label || "Belum Terhubung"}`;
-      box.style.background = "#1e1b2e";
-      box.style.borderColor = "#ef4444";
+      box.textContent = `${label || "Belum Terhubung"}`;
+      box.style.background = "#1f1214";
+      box.style.borderColor = "#4c1d24";
       box.style.color = "#fca5a5";
     }
   }
@@ -1624,6 +2011,32 @@ async function syncPresetsFromFirestore(selectedKey = "") {
         frames
       };
     });
+
+    // Seed preset awal ke Firestore jika database masih kosong
+    if (Object.keys(custom).length === 0 && typeof EMBEDDED_PRESETS === "object") {
+      for (const [id, p] of Object.entries(EMBEDDED_PRESETS)) {
+        const payload = {
+          name: p.name,
+          width: p.width || 16,
+          fps: p.fps || 10,
+          frames: p.frames || []
+        };
+        custom[id] = payload;
+        try {
+          await fsDb.collection("presets").doc(id).set({
+            name: payload.name,
+            width: payload.width,
+            fps: payload.fps,
+            framesJson: JSON.stringify(payload.frames),
+            updatedAt: Date.now()
+          });
+        } catch (seedErr) {
+          logBt(`Gagal seed preset ${id}: ` + seedErr.message, "warn");
+        }
+      }
+      logBt(`Seed ${Object.keys(custom).length} preset awal ke Firestore.`, "ok");
+    }
+
     setCustomPresets(custom);
     renderCustomPresetOptions(selectedKey);
     logBt(`Firestore tersinkron (${Object.keys(custom).length} preset).`, "ok");
@@ -1687,7 +2100,7 @@ $("btnSavePreset").onclick = async () => {
 $("btnUpdatePreset").onclick = async () => {
   const k = $("presetSelect").value;
   if (!k || !k.startsWith("custom:")) {
-    toast("Pilih salah satu 'Preset Saya' untuk di-update.");
+    toast("Pilih salah satu preset untuk di-update.");
     return;
   }
   const id = k.slice(7);
@@ -1731,7 +2144,7 @@ $("btnUpdatePreset").onclick = async () => {
 $("btnDeletePreset").onclick = async () => {
   const k = $("presetSelect").value;
   if (!k || !k.startsWith("custom:")) {
-    toast("Hanya 'Preset Saya' yang bisa dihapus.");
+    toast("Pilih salah satu preset untuk dihapus.");
     return;
   }
   const id = k.slice(7);
@@ -2208,7 +2621,7 @@ $("btnAiGenerate").onclick = async () => {
     toast("Gagal AI: " + err.message);
   } finally {
     $("btnAiGenerate").disabled = false;
-    $("btnAiGenerate").textContent = "✨ Minta AI Buat 1 Frame";
+    $("btnAiGenerate").textContent = "Buat 1 Frame dengan AI";
   }
 };
 
@@ -2366,6 +2779,130 @@ $("presetSelect").value = "";
 renderAll();
 setBleBadge(false, "Belum Terhubung");
 logBt("PixelMatrix Studio v2 siap. Mode Web Bluetooth aktif.");
+
+// ===================== HOME / EDITOR VIEW SWITCH =====================
+function showView(mode) {
+  const isEditor = mode === "editor";
+  $("homeView").style.display = isEditor ? "none" : "flex";
+  $("editorView").style.display = isEditor ? "block" : "none";
+  if (!isEditor) renderHomePresets();
+}
+
+function renderHomePresets() {
+  const grid = $("homePresetGrid");
+  if (!grid) return;
+  const custom = getCustomPresets();
+  const keys = Object.keys(custom);
+  grid.innerHTML = "";
+  if (!keys.length) {
+    grid.innerHTML = '<div style="font-size:12px;color:var(--muted)">Belum ada preset tersimpan. Klik "+ Buat Baru" untuk mulai menggambar.</div>';
+    return;
+  }
+  keys.forEach(id => {
+    const p = custom[id];
+    const item = document.createElement("div");
+    item.className = "preset-item";
+    item.innerHTML = `
+      <div class="preset-item-top">
+        <canvas class="preset-thumb" width="16" height="16"></canvas>
+        <div class="preset-item-info">
+          <div class="preset-item-title">${(p.name || id).replace(/</g, "&lt;")}</div>
+          <div class="preset-item-meta">${(p.frames || []).length} frame • ${p.width || 16}x${p.width || 16} • ${p.fps || 10} FPS</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="sm primary" style="flex:1" data-act="run">Jalankan</button>
+        <button class="sm" data-act="edit">Edit</button>
+      </div>
+    `;
+    const thumb = item.querySelector(".preset-thumb");
+    const f0 = (p.frames && p.frames[0] && p.frames[0].pixels) || null;
+    if (thumb && f0) {
+      const sz = f0.length || 16;
+      thumb.width = sz;
+      thumb.height = sz;
+      const tctx = thumb.getContext("2d");
+      for (let y = 0; y < sz; y++) {
+        for (let x = 0; x < sz; x++) {
+          tctx.fillStyle = (f0[y] && f0[y][x]) || "#000000";
+          tctx.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+    item.querySelector('[data-act="run"]').onclick = () => {
+      loadPresetObject(p);
+      $("presetSelect").value = "custom:" + id;
+      if (wbChar) {
+        $("btnWbSendGif").click();
+      } else {
+        toast(`Preset "${p.name}" dimuat. Hubungkan Bluetooth untuk mengirim ke LED.`);
+      }
+    };
+    item.querySelector('[data-act="edit"]').onclick = () => {
+      loadPresetObject(p);
+      $("presetSelect").value = "custom:" + id;
+      showView("editor");
+    };
+    grid.appendChild(item);
+  });
+}
+
+// Mirror BLE badge to Home view
+const _origSetBleBadge = setBleBadge;
+setBleBadge = function(connected, label) {
+  _origSetBleBadge(connected, label);
+  const dot = $("homeBtDot");
+  const txt = $("homeBtText");
+  if (dot) dot.classList.toggle("on", connected);
+  if (txt) txt.textContent = label || (connected ? "Terhubung" : "Belum Terhubung");
+};
+
+// Re-render home presets whenever preset list refreshes
+const _origRenderCustom = renderCustomPresetOptions;
+renderCustomPresetOptions = function(selectedKey = "") {
+  _origRenderCustom(selectedKey);
+  renderHomePresets();
+};
+
+// Home buttons delegate directly to existing Bluetooth handlers
+$("btnOpenEditor").onclick = () => showView("editor");
+$("btnHomeNewAnim").onclick = () => showView("editor");
+$("btnBackHome").onclick = () => showView("home");
+$("btnHomeConnect").onclick = () => $("btnWebConnect").click();
+$("btnHomeDisconnect").onclick = () => $("btnWebDisconnect").click();
+$("btnHomeOn").onclick = () => $("btnWbPowOn").click();
+$("btnHomeOff").onclick = () => $("btnWbPowOff").click();
+$("homeBright").oninput = (e) => {
+  $("homeBrightVal").textContent = e.target.value + "%";
+  $("wbBright").value = e.target.value;
+};
+$("btnHomeSetBright").onclick = () => {
+  $("wbBright").value = $("homeBright").value;
+  $("btnWbSetBright").click();
+};
+
+// Build decorative 16x5 pixel-art matrix banner
+(function buildHomeBanner() {
+  const el = $("homeBannerArt");
+  if (!el) return;
+  const rows = [
+    "..RR..BB..GG..YY",
+    ".RRRR.BB.GGGG.YY",
+    "RR..RRBBGG..GGYY",
+    ".RRRR.BB.GGGG.YY",
+    "..RR..BB..GG..YY"
+  ];
+  const map = { R: "#EA4335", B: "#4285F4", G: "#34A853", Y: "#FBBC05" };
+  rows.forEach(r => {
+    for (const ch of r) {
+      const s = document.createElement("span");
+      if (map[ch]) s.style.background = map[ch];
+      el.appendChild(s);
+    }
+  });
+})();
+
+renderHomePresets();
 </script>
 </body>
 </html>
