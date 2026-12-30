@@ -974,7 +974,6 @@
           <span id="homeLibSelectedName" style="color:var(--muted);font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
         </div>
         <div class="row" style="gap:6px">
-          <button id="btnLibRun" class="sm primary" disabled>Jalankan</button>
           <button id="btnLibEdit" class="sm" disabled>Edit</button>
           <button id="btnLibDelete" class="sm danger" disabled>Hapus</button>
         </div>
@@ -1071,8 +1070,8 @@
       <div class="section-title">Scoreboard</div>
       <div class="score-grid">
         <div class="score-box">
-          <div style="font-size:12px;color:var(--muted);font-weight:600">TIM A</div>
-          <div class="score-val" id="scoreA">0</div>
+          <div style="font-size:12px;color:#38bdf8;font-weight:600">TIM A</div>
+          <div class="score-val" id="scoreA" style="color:#38bdf8">000</div>
           <div class="row">
             <button id="btnScoreAMinus" class="sm">-</button>
             <button id="btnScoreAPlus" class="primary">+1</button>
@@ -1080,8 +1079,8 @@
         </div>
         <div style="font-size:28px;font-weight:700;color:var(--muted)">:</div>
         <div class="score-box">
-          <div style="font-size:12px;color:var(--muted);font-weight:600">TIM B</div>
-          <div class="score-val" id="scoreB">0</div>
+          <div style="font-size:12px;color:#f87171;font-weight:600">TIM B</div>
+          <div class="score-val" id="scoreB" style="color:#f87171">000</div>
           <div class="row">
             <button id="btnScoreBMinus" class="sm">-</button>
             <button id="btnScoreBPlus" class="primary">+1</button>
@@ -1129,7 +1128,7 @@
     <button id="btnUpdatePreset" class="sm" title="Perbarui nama/isi preset yang dipilih">Update</button>
     <button id="btnDeletePreset" class="sm danger" title="Hapus preset yang dipilih">Hapus</button>
     <button id="btnImportFile" class="sm">Impor</button>
-    <input type="file" id="fileImporter" accept=".json,.png,.jpg,.jpeg,.webp" hidden>
+    <input type="file" id="fileImporter" accept=".json,.png,.jpg,.jpeg,.webp" multiple hidden>
     <button id="btnExportModal" class="sm primary">Ekspor</button>
   </div>
 </header>
@@ -1290,7 +1289,7 @@
               <label style="font-size:11px;color:var(--muted)">MTU Write (B)</label>
               <input type="number" id="wbSubChunk" value="180" min="20" max="512" style="width:65px">
               <label style="font-size:11px;color:var(--muted)">Delay (ms)</label>
-              <input type="number" id="wbDelay" value="30" min="0" max="200" style="width:55px">
+              <input type="number" id="wbDelay" value="15" min="0" max="200" style="width:55px">
             </div>
           </div>
         </details>
@@ -1334,18 +1333,17 @@
         <button id="btnGenTween" class="sm">Fade ke Next</button>
       </div>
 
-      <div class="section-title">AI Frame Prompt (Opsional Gemini API)</div>
-      <div class="note">
-        Opsional: masukkan API key Gemini milik sendiri (tersimpan hanya di <code>localStorage</code> lokal). Tanpa key pun semua generator offline di atas tetap jalan.
-      </div>
+      <div class="section-title">AI Prompt (Frame / Animasi)</div>
       <div class="field">
-        <label>Gemini API Key</label>
-        <input type="password" id="geminiKey" placeholder="AIza... (opsional)">
-      </div>
-      <div class="field">
-        <label>Prompt Pola Piksel</label>
-        <textarea id="aiPrompt" rows="2" placeholder="Contoh: hati merah berkilau di tengah latar hitam"></textarea>
-        <button id="btnAiGenerate" class="sm primary">Buat 1 Frame dengan AI</button>
+        <label>Prompt Pola Piksel / Animasi</label>
+        <textarea id="aiPrompt" rows="2" placeholder="Contoh: hati merah berdetak di tengah latar hitam"></textarea>
+        <div class="row-between">
+          <label style="font-size:11px;color:var(--muted)">Jumlah Frame</label>
+          <input type="number" id="aiFrameCount" value="1" min="1" max="12" style="width:58px">
+          <label style="font-size:11px;color:var(--muted)">Durasi (ms)</label>
+          <input type="number" id="aiFrameDur" value="150" min="50" max="2000" step="10" style="width:66px">
+        </div>
+        <button id="btnAiGenerate" class="sm primary">Buat dengan AI</button>
       </div>
     </div>
 
@@ -1822,6 +1820,9 @@ function renderTimeline() {
     card.onclick = () => {
       state.current = idx;
       renderAll();
+      if ($("chkWbLiveDraw")?.checked && state.webWriteChar) {
+        $("btnWbSendFrame").click();
+      }
     };
     strip.appendChild(card);
   });
@@ -2733,10 +2734,11 @@ $("btnExpSheet").onclick = () => {
 };
 
 $("btnImportFile").onclick = () => $("fileImporter").click();
-$("fileImporter").addEventListener("change", e => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  if (file.name.toLowerCase().endsWith(".json")) {
+$("fileImporter").addEventListener("change", async e => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  const jsonFile = files.find(f => f.name.toLowerCase().endsWith(".json"));
+  if (files.length === 1 && jsonFile) {
     const reader = new FileReader();
     reader.onload = () => {
       try {
@@ -2745,9 +2747,19 @@ $("fileImporter").addEventListener("change", e => {
         loadPresetObject(obj);
       } catch (err) { toast("Gagal impor JSON: " + err.message); }
     };
-    reader.readAsText(file);
-  } else {
+    reader.readAsText(jsonFile);
+    e.target.value = "";
+    return;
+  }
+
+  const imgFiles = files
+    .filter(f => !f.name.toLowerCase().endsWith(".json"))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+  if (!imgFiles.length) { e.target.value = ""; return; }
+
+  const decodeToGrid = file => new Promise((resolve, reject) => {
     const img = new Image();
+    const url = URL.createObjectURL(file);
     img.onload = () => {
       const c = document.createElement("canvas");
       c.width = state.size; c.height = state.size;
@@ -2756,17 +2768,40 @@ $("fileImporter").addEventListener("change", e => {
       cx.fillStyle = "#000000"; cx.fillRect(0, 0, state.size, state.size);
       cx.drawImage(img, 0, 0, state.size, state.size);
       const data = cx.getImageData(0, 0, state.size, state.size).data;
-      pushHistory();
       const g = createEmptyGrid(state.size);
       for (let y = 0; y < state.size; y++) for (let x = 0; x < state.size; x++) {
         const i = (y * state.size + x) * 4;
         g[y][x] = rgbToHex(data[i], data[i+1], data[i+2]);
       }
-      activeFrame().pixels = g;
+      URL.revokeObjectURL(url);
+      resolve({ name: file.name.replace(/\.[^.]+$/, ""), pixels: g });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Gagal baca " + file.name)); };
+    img.src = url;
+  });
+
+  try {
+    pushHistory();
+    if (imgFiles.length === 1) {
+      const { pixels } = await decodeToGrid(imgFiles[0]);
+      activeFrame().pixels = pixels;
       renderAll();
       toast(`Gambar diimpor ke frame aktif (${state.size}×${state.size})`);
-    };
-    img.src = URL.createObjectURL(file);
+    } else {
+      const dur = Math.max(50, parseInt($("frameDurInput").value, 10) || 100);
+      const loaded = [];
+      for (const f of imgFiles) loaded.push(await decodeToGrid(f));
+      state.frames = loaded.map((it, idx) => ({
+        name: it.name || `Frame ${idx + 1}`,
+        duration: dur,
+        pixels: it.pixels
+      }));
+      state.current = 0;
+      renderAll();
+      toast(`${loaded.length} frame diimpor berurutan!`);
+    }
+  } catch (err) {
+    toast("Gagal impor: " + err.message);
   }
   e.target.value = "";
 });
@@ -2885,22 +2920,27 @@ $("btnGenTween").onclick = () => {
 };
 
 // Optional Gemini AI prompt generator
-$("geminiKey").value = localStorage.getItem("pm_gemini_key") || window.LOCAL_GEMINI_KEY || "";
-$("geminiKey").addEventListener("change", e => localStorage.setItem("pm_gemini_key", e.target.value.trim()));
 $("btnAiGenerate").onclick = async () => {
-  const key = $("geminiKey").value.trim();
+  const key = (window.LOCAL_GEMINI_KEY || "").trim();
   const prompt = $("aiPrompt").value.trim();
   if (!prompt) { toast("Tuliskan deskripsi pola piksel."); return; }
+  const count = Math.max(1, Math.min(12, parseInt($("aiFrameCount").value, 10) || 1));
+  const dur = Math.max(50, Math.min(2000, parseInt($("aiFrameDur").value, 10) || 150));
   $("btnAiGenerate").disabled = true;
   $("btnAiGenerate").textContent = "Memproses…";
   try {
     const sz = state.size;
-    const sys = `Generate a ${sz}x${sz} LED pixel art grid as pure JSON ONLY (no markdown fences) with shape {"pixels": [["#RRGGBB",...]]}. Use "#000000" for background. Request: ${prompt}`;
+    const sys = count > 1
+      ? `Generate a smooth ${count}-frame ${sz}x${sz} LED pixel art animation as pure JSON ONLY with shape {"frames": [{"pixels": [["#RRGGBB",...]]}]}. Exactly ${count} frames, each ${sz} rows x ${sz} cols. Use "#000000" for background. Request: ${prompt}`
+      : `Generate a ${sz}x${sz} LED pixel art grid as pure JSON ONLY with shape {"pixels": [["#RRGGBB",...]]}. Use "#000000" for background. Request: ${prompt}`;
     const res = key
       ? await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: sys }] }] })
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: sys }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
         })
       : await fetch("/api/gemini", {
           method: "POST",
@@ -2911,16 +2951,28 @@ $("btnAiGenerate").onclick = async () => {
     const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
     const cleaned = rawText.replace(/```json|```/g, "").trim();
     const parsed = JSON.parse(cleaned);
-    if (!parsed.pixels || parsed.pixels.length !== sz) throw new Error("Output AI tidak sesuai ukuran " + sz + "x" + sz);
     pushHistory();
-    activeFrame().pixels = parsed.pixels.map(row => row.slice(0, sz).map(normHex));
-    renderAll();
-    toast("Frame AI berhasil dibuat!");
+    if (count > 1 && Array.isArray(parsed.frames) && parsed.frames.length) {
+      state.frames = parsed.frames.slice(0, count).map((f, i) => ({
+        name: `AI ${i + 1}`,
+        duration: dur,
+        pixels: (f.pixels || []).slice(0, sz).map(row => row.slice(0, sz).map(normHex))
+      }));
+      state.current = 0;
+      renderAll();
+      toast(`Animasi AI (${state.frames.length} frame) berhasil dibuat!`);
+    } else if (parsed.pixels && parsed.pixels.length === sz) {
+      activeFrame().pixels = parsed.pixels.map(row => row.slice(0, sz).map(normHex));
+      renderAll();
+      toast("Frame AI berhasil dibuat!");
+    } else {
+      throw new Error("Output AI tidak sesuai ukuran " + sz + "x" + sz);
+    }
   } catch (err) {
     toast("Gagal AI: " + err.message);
   } finally {
     $("btnAiGenerate").disabled = false;
-    $("btnAiGenerate").textContent = "Buat 1 Frame dengan AI";
+    $("btnAiGenerate").textContent = "Buat dengan AI";
   }
 };
 
@@ -2937,7 +2989,7 @@ function crc32(bytes) {
 async function wbWritePacket(bytes) {
   if (!state.webWriteChar) throw new Error("Web Bluetooth belum terhubung.");
   const subSz = Math.max(20, parseInt($("wbSubChunk").value, 10) || 180);
-  const delay = Math.max(0, parseInt($("wbDelay").value, 10) || 20);
+  const delay = Math.max(0, parseInt($("wbDelay").value, 10) || 15);
   for (let off = 0; off < bytes.length; off += subSz) {
     const part = bytes.subarray(off, off + subSz);
     if (state.webWriteChar.writeValueWithoutResponse) await state.webWriteChar.writeValueWithoutResponse(part);
@@ -3281,11 +3333,10 @@ function setSelectedLibItem(cardEl, name, onRun, onEdit, onDelete = null) {
   if (cardEl) cardEl.classList.add("selected");
   selectedLibItem = { name, onRun, onEdit, onDelete };
   if ($("homeLibSelectedName")) $("homeLibSelectedName").textContent = name ? `— ${name}` : "";
-  if ($("btnLibRun")) $("btnLibRun").disabled = !selectedLibItem;
   if ($("btnLibEdit")) $("btnLibEdit").disabled = !selectedLibItem;
   if ($("btnLibDelete")) $("btnLibDelete").disabled = !onDelete;
+  if (onRun) onRun();
 }
-if ($("btnLibRun")) $("btnLibRun").onclick = () => { if (selectedLibItem?.onRun) selectedLibItem.onRun(); };
 if ($("btnLibEdit")) $("btnLibEdit").onclick = () => { if (selectedLibItem?.onEdit) selectedLibItem.onEdit(); };
 if ($("btnLibDelete")) $("btnLibDelete").onclick = () => {
   if (!selectedLibItem?.onDelete) return;
@@ -3298,7 +3349,6 @@ function renderHomePresets() {
   clearHomeThumbTimers();
   selectedLibItem = null;
   if ($("homeLibSelectedName")) $("homeLibSelectedName").textContent = "";
-  if ($("btnLibRun")) $("btnLibRun").disabled = true;
   if ($("btnLibEdit")) $("btnLibEdit").disabled = true;
   if ($("btnLibDelete")) $("btnLibDelete").disabled = true;
   if ($("homeTabAnim")) $("homeTabAnim").classList.toggle("active", homeTab === "anim");
@@ -3703,7 +3753,7 @@ setInterval(() => {
   const ss = String(now.getSeconds()).padStart(2, "0");
   const cur = `${hh}:${mm}`;
   if ($("homeClockDisplay")) $("homeClockDisplay").textContent = `${hh}:${mm}:${ss}`;
-  if (clockModeActive && state.webWriteChar && cur !== lastClockSentMin) {
+  if (clockModeActive && state.webWriteChar && cur !== lastClockSentMin && $("editorView").style.display === "none") {
     sendDefaultClockToLed();
   }
   if (lastAlarmTriggered !== cur) {
@@ -3727,8 +3777,39 @@ setInterval(() => {
   }
 }, 1000);
 
+// Helper: kirim tampilan MM:SS ke LED (untuk Stopwatch & Countdown)
+function sendTimerFrameToLed(mmStr, ssStr, color = "#38bdf8") {
+  if (!state.webWriteChar) return;
+  if (alarmStopTimer) { clearTimeout(alarmStopTimer); alarmStopTimer = null; }
+  clockModeActive = false;
+  const sz = 16;
+  const grid = Array.from({ length: sz }, () => Array(sz).fill("#000000"));
+  const drawDigit = (ch, ox, oy) => {
+    const bmp = CLOCK_DIGITS_4X5[ch];
+    if (!bmp) return;
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (bmp[r][c] === "1") grid[oy + r][ox + c] = color;
+      }
+    }
+  };
+  drawDigit(mmStr[0] || "0", 4, 2);
+  drawDigit(mmStr[1] || "0", 9, 2);
+  grid[9][2] = color;
+  grid[11][2] = color;
+  drawDigit(ssStr[0] || "0", 4, 8);
+  drawDigit(ssStr[1] || "0", 9, 8);
+  loadPresetObject({
+    name: `Timer ${mmStr}:${ssStr}`,
+    width: sz,
+    fps: 10,
+    frames: [{ name: `Timer ${mmStr}:${ssStr}`, duration: 1000, pixels: grid }]
+  });
+  $("btnWbSendFrame").click();
+}
+
 // Stopwatch
-let swTimer = null, swElapsed = 0, swStartAt = 0;
+let swTimer = null, swElapsed = 0, swStartAt = 0, swLastLedSec = "";
 function fmtSw(ms) {
   const t = Math.floor(ms / 100);
   const ds = t % 10;
@@ -3743,15 +3824,28 @@ $("btnSwStart").onclick = () => {
     $("btnSwStart").textContent = "Lanjut";
   } else {
     swStartAt = Date.now();
-    swTimer = setInterval(() => { $("swDisplay").textContent = fmtSw(swElapsed + (Date.now() - swStartAt)); }, 100);
+    swLastLedSec = "";
+    swTimer = setInterval(() => {
+      const total = swElapsed + (Date.now() - swStartAt);
+      $("swDisplay").textContent = fmtSw(total);
+      const secKey = String(Math.floor(total / 1000));
+      if (secKey !== swLastLedSec) {
+        swLastLedSec = secKey;
+        const s = Math.floor(total / 1000) % 60;
+        const m = Math.min(99, Math.floor(total / 60000));
+        sendTimerFrameToLed(String(m).padStart(2, "0"), String(s).padStart(2, "0"), "#38bdf8");
+      }
+    }, 100);
     $("btnSwStart").textContent = "Jeda";
   }
 };
 $("btnSwReset").onclick = () => {
   if (swTimer) { clearInterval(swTimer); swTimer = null; }
   swElapsed = 0;
+  swLastLedSec = "";
   $("swDisplay").textContent = "00:00.0";
   $("btnSwStart").textContent = "Mulai";
+  sendTimerFrameToLed("00", "00", "#38bdf8");
 };
 
 // Countdown
@@ -3760,11 +3854,16 @@ function fmtCd(sec) {
   const m = Math.floor(sec / 60), s = sec % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
+function sendCdLed(sec, color = "#fbbf24") {
+  const m = Math.min(99, Math.floor(sec / 60)), s = sec % 60;
+  sendTimerFrameToLed(String(m).padStart(2, "0"), String(s).padStart(2, "0"), color);
+}
 $("btnCdSet").onclick = () => {
   const m = Math.max(0, parseInt($("cdMin").value, 10) || 0);
   const s = Math.max(0, Math.min(59, parseInt($("cdSec").value, 10) || 0));
   cdRemaining = m * 60 + s;
   $("cdDisplay").textContent = fmtCd(cdRemaining);
+  sendCdLed(cdRemaining);
 };
 $("btnCdStart").onclick = () => {
   if (cdTimer) {
@@ -3772,10 +3871,12 @@ $("btnCdStart").onclick = () => {
     $("btnCdStart").textContent = "Lanjut";
   } else {
     if (cdRemaining <= 0) $("btnCdSet").click();
+    sendCdLed(cdRemaining);
     cdTimer = setInterval(() => {
       if (cdRemaining > 0) {
         cdRemaining--;
         $("cdDisplay").textContent = fmtCd(cdRemaining);
+        sendCdLed(cdRemaining, cdRemaining === 0 ? "#ef4444" : "#fbbf24");
       } else {
         clearInterval(cdTimer); cdTimer = null;
         $("btnCdStart").textContent = "Mulai";
@@ -3792,26 +3893,65 @@ $("btnCdReset").onclick = () => {
 };
 
 // Scoreboard
-let sA = 0, sB = 0;
-function renderScores() { $("scoreA").textContent = sA; $("scoreB").textContent = sB; }
+let sA = 0, sB = 0, scoreSendTimer = null;
+function fmtScore3(n) { return String(Math.max(0, Math.min(999, n))).padStart(3, "0"); }
+function buildScoreboardFrame(a, b) {
+  const sz = 16;
+  const grid = Array.from({ length: sz }, () => Array(sz).fill("#000000"));
+  const drawDigit = (ch, ox, oy, color) => {
+    const bmp = CLOCK_DIGITS_4X5[ch];
+    if (!bmp) return;
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (bmp[r][c] === "1") grid[oy + r][ox + c] = color;
+      }
+    }
+  };
+  const sa = fmtScore3(a);
+  const sb = fmtScore3(b);
+  // Top: Team A (3 digits, biru)
+  drawDigit(sa[0], 1, 2, "#38bdf8");
+  drawDigit(sa[1], 6, 2, "#38bdf8");
+  drawDigit(sa[2], 11, 2, "#38bdf8");
+  // Subtle divider line between A and B
+  for (let x = 2; x < sz - 2; x++) grid[7][x] = "#27272a";
+  // Bottom: Team B (3 digits, merah)
+  drawDigit(sb[0], 1, 9, "#f87171");
+  drawDigit(sb[1], 6, 9, "#f87171");
+  drawDigit(sb[2], 11, 9, "#f87171");
+  return grid;
+}
+function sendScoreToLed(showToast = false) {
+  clockModeActive = false;
+  if (alarmStopTimer) { clearTimeout(alarmStopTimer); alarmStopTimer = null; }
+  const sa = fmtScore3(sA), sb = fmtScore3(sB);
+  loadPresetObject({
+    name: `Skor ${sa} - ${sb}`,
+    width: 16,
+    fps: 10,
+    frames: [{ name: `Skor ${sa} - ${sb}`, duration: 1000, pixels: buildScoreboardFrame(sA, sB) }]
+  });
+  if (state.webWriteChar) {
+    $("btnWbSendFrame").click();
+    if (showToast) toast(`Skor ${sa} / ${sb} dikirim ke LED.`);
+  } else if (showToast) {
+    toast(`Skor ${sa} / ${sb} dibuat. Hubungkan Bluetooth untuk mengirim ke LED.`);
+  }
+}
+function renderScores() {
+  $("scoreA").textContent = fmtScore3(sA);
+  $("scoreB").textContent = fmtScore3(sB);
+  if (state.webWriteChar) {
+    clearTimeout(scoreSendTimer);
+    scoreSendTimer = setTimeout(() => sendScoreToLed(false), 120);
+  }
+}
 $("btnScoreAPlus").onclick = () => { sA++; renderScores(); };
 $("btnScoreAMinus").onclick = () => { sA = Math.max(0, sA - 1); renderScores(); };
 $("btnScoreBPlus").onclick = () => { sB++; renderScores(); };
 $("btnScoreBMinus").onclick = () => { sB = Math.max(0, sB - 1); renderScores(); };
 $("btnScoreReset").onclick = () => { sA = 0; sB = 0; renderScores(); };
-$("btnScoreSend").onclick = () => {
-  clockModeActive = false;
-  $("genText").value = `${sA}:${sB}`;
-  $("genTextMode").value = "center";
-  $("genTextColor").value = "#ffffff";
-  $("btnGenText").click();
-  if (state.webWriteChar) {
-    $("btnWbSendFrame").click();
-    toast(`Skor ${sA}:${sB} dikirim ke LED.`);
-  } else {
-    toast(`Skor ${sA}:${sB} dibuat. Hubungkan Bluetooth untuk mengirim ke LED.`);
-  }
-};
+$("btnScoreSend").onclick = () => sendScoreToLed(true);
 
 // Mirror BLE badge to Home view
 const _origSetBleBadge = setBleBadge;
@@ -3831,7 +3971,14 @@ renderCustomPresetOptions = function(selectedKey = "") {
 };
 
 // Home buttons delegate directly to existing Bluetooth handlers
-$("btnOpenEditor").onclick = () => showView("editor");
+$("btnOpenEditor").onclick = () => {
+  clockModeActive = false;
+  state.frames = [{ name: "Frame 1", duration: 100, pixels: Array.from({ length: state.size }, () => Array(state.size).fill("#000000")) }];
+  state.current = 0;
+  $("presetSelect").value = "";
+  renderAll();
+  showView("editor");
+};
 $("btnBackHome").onclick = () => showView("home");
 $("btnHomeConnect").onclick = () => $("btnWebConnect").click();
 $("btnHomeDisconnect").onclick = () => $("btnWebDisconnect").click();
