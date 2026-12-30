@@ -2897,7 +2897,7 @@ $("btnAiGenerate").onclick = async () => {
     const sz = state.size;
     const sys = `Generate a ${sz}x${sz} LED pixel art grid as pure JSON ONLY (no markdown fences) with shape {"pixels": [["#RRGGBB",...]]}. Use "#000000" for background. Request: ${prompt}`;
     const res = key
-      ? await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+      ? await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts: [{ text: sys }] }] })
