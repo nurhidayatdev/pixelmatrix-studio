@@ -66,4 +66,4 @@ Jika pengiriman gambar/animasi terputus pada firmware tertentu, buka **Pengatura
 
 ## Lisensi & Hak Cipta
 
-© 2026 [nurhidayatdev](https://github.com/nurhidayatdev) · PixelMatrix Studio
+© 2026 [nurhidayatdev](https://github.com/nurhidayatdev) - PixelMatrix Studio
