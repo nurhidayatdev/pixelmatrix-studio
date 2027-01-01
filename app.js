@@ -877,6 +877,7 @@ async function syncPresetsFromFirestore(selectedKey = "") {
         name: d.name || doc.id,
         width: d.width || 16,
         fps: d.fps || 10,
+        kind: (d.kind === "img" || d.kind === "anim") ? d.kind : undefined,
         frames
       };
     });
@@ -976,48 +977,178 @@ function showPromptModal(title, defaultVal = "") {
   });
 }
 
-$("btnSavePreset").onclick = async () => {
-  const curKey = $("presetSelect").value;
-  if (curKey && curKey.startsWith("custom:") && getCustomPresets()[curKey.slice(7)]) {
-    $("btnUpdatePreset").click();
+let saveModalExistingId = null;
+
+function setSaveModalStep(step) {
+  const choiceEl = $("saveModeChoice");
+  const formEl = $("saveModeNewForm");
+  const titleEl = $("saveModalTitle");
+  const backBtn = $("btnSaveBackToChoice");
+  const nameLabel = $("saveTypeNameLabel");
+  const nameInput = $("saveTypeName");
+  const animMeta = $("saveAnimMeta");
+  const btnImg = $("btnSaveAsImg");
+  const btnAnim = $("btnSaveAsAnim");
+
+  if (step === "choice" && saveModalExistingId) {
+    const existing = getCustomPresets()[saveModalExistingId];
+    const kindLabel = existing
+      ? ((existing.kind ? existing.kind === "img" : (existing.frames || []).length === 1) ? "Gambar / Graffiti" : "Animasi")
+      : "";
+    if (choiceEl) choiceEl.style.display = "block";
+    if (formEl) formEl.style.display = "none";
+    if (titleEl) titleEl.textContent = "Simpan Perubahan";
+    if (backBtn) backBtn.style.display = "none";
+    const metaEl = $("saveEditingMeta");
+    if (metaEl) {
+      metaEl.textContent = "";
+      if (existing) {
+        metaEl.append("Sedang mengedit: ");
+        const strong = document.createElement("strong");
+        strong.textContent = `"${existing.name || saveModalExistingId}"`;
+        metaEl.appendChild(strong);
+        if (kindLabel) metaEl.append(` (${kindLabel})`);
+      }
+    }
     return;
   }
-  const name = ((await showPromptModal("Nama preset baru:", "")) || "").trim();
-  if (!name) return;
-  const id = "p_" + Date.now();
-  const payload = {
-    name,
-    width: state.size,
-    fps: parseInt($("fpsSlider").value, 10) || 10,
-    frames: state.frames.map(f => ({
-      name: f.name,
-      duration: f.duration || 100,
-      pixels: cloneGrid(f.pixels)
-    }))
-  };
+
+  if (choiceEl) choiceEl.style.display = "none";
+  if (formEl) formEl.style.display = "block";
+  if (titleEl) titleEl.textContent = saveModalExistingId ? "Simpan Karya Baru" : "Simpan Sebagai";
+  if (backBtn) backBtn.style.display = saveModalExistingId ? "inline-flex" : "none";
+  if (nameLabel) nameLabel.textContent = saveModalExistingId ? "Nama Karya Baru" : "Nama Karya";
+  if (nameInput) {
+    nameInput.value = "";
+    nameInput.placeholder = saveModalExistingId ? "Masukkan nama karya baru…" : "Contoh: Hati Berdetak";
+  }
+  if (animMeta) animMeta.textContent = `Simpan semua ${state.frames.length} frame bergerak`;
+  const suggestImg = state.frames.length === 1;
+  if (btnImg) btnImg.classList.toggle("is-suggested", suggestImg);
+  if (btnAnim) btnAnim.classList.toggle("is-suggested", !suggestImg);
+  if (nameInput) setTimeout(() => nameInput.focus(), 60);
+}
+
+async function persistPresetPayload(id, payload, isUpdate) {
+  const modal = $("saveTypeModal");
   const custom = getCustomPresets();
   custom[id] = payload;
   setCustomPresets(custom);
   renderCustomPresetOptions("custom:" + id);
+  if (modal) modal.classList.remove("open");
+
+  const labelType = payload.kind === "img" ? "Gambar / Graffiti" : "Animasi";
+  const verb = isUpdate ? "diperbarui" : "disimpan";
   if (fsDb) {
     try {
       await fsDb.collection("presets").doc(id).set({
         name: payload.name,
         width: payload.width,
         fps: payload.fps,
+        kind: payload.kind,
         framesJson: JSON.stringify(payload.frames),
         updatedAt: Date.now()
       });
-      toast(`Preset "${name}" disimpan ke Firebase!`);
-      logBt(`Firestore SAVE: ${name}`, "ok");
+      toast(`${labelType} "${payload.name}" ${verb} ke Firebase!`);
+      logBt(`Firestore ${isUpdate ? "UPDATE" : "SAVE"} (${payload.kind}): ${payload.name}`, "ok");
     } catch (e) {
-      toast(`Tersimpan lokal (gagal ke Firebase: ${e.message})`);
-      logBt("Firestore SAVE gagal: " + e.message, "err");
+      toast(`${labelType} ${verb} lokal (gagal ke Firebase: ${e.message})`);
+      logBt(`Firestore ${isUpdate ? "UPDATE" : "SAVE"} gagal: ` + e.message, "err");
     }
   } else {
-    toast(`Preset "${name}" disimpan!`);
+    toast(`${labelType} "${payload.name}" ${verb}!`);
   }
+}
+
+async function updateExistingPresetFromModal() {
+  if (!saveModalExistingId) return;
+  const custom = getCustomPresets();
+  const existing = custom[saveModalExistingId];
+  if (!existing) {
+    toast("Karya yang diedit tidak ditemukan.");
+    saveModalExistingId = null;
+    setSaveModalStep("new");
+    return;
+  }
+  const existingKind = existing.kind ? existing.kind : ((existing.frames || []).length === 1 ? "img" : "anim");
+  const saveKind = state.frames.length > 1 ? "anim" : existingKind;
+  const framesToSave = saveKind === "img"
+    ? [{
+        name: activeFrame().name || existing.name,
+        duration: 1000,
+        pixels: cloneGrid(activeFrame().pixels)
+      }]
+    : state.frames.map(f => ({
+        name: f.name,
+        duration: f.duration || 100,
+        pixels: cloneGrid(f.pixels)
+      }));
+  const payload = {
+    name: existing.name || saveModalExistingId,
+    width: state.size,
+    fps: parseInt($("fpsSlider").value, 10) || 10,
+    kind: saveKind,
+    frames: framesToSave
+  };
+  await persistPresetPayload(saveModalExistingId, payload, true);
+}
+
+async function saveEditorPresetAs(kind) {
+  const nameInput = $("saveTypeName");
+  const name = ((nameInput && nameInput.value) || "").trim();
+  if (!name) {
+    toast(saveModalExistingId ? "Masukkan nama karya baru terlebih dahulu." : "Masukkan nama karya terlebih dahulu.");
+    if (nameInput) nameInput.focus();
+    return;
+  }
+
+  const id = "p_" + Date.now();
+  const saveKind = kind === "img" ? "img" : "anim";
+  const framesToSave = saveKind === "img"
+    ? [{
+        name: activeFrame().name || name,
+        duration: 1000,
+        pixels: cloneGrid(activeFrame().pixels)
+      }]
+    : state.frames.map(f => ({
+        name: f.name,
+        duration: f.duration || 100,
+        pixels: cloneGrid(f.pixels)
+      }));
+
+  const payload = {
+    name,
+    width: state.size,
+    fps: parseInt($("fpsSlider").value, 10) || 10,
+    kind: saveKind,
+    frames: framesToSave
+  };
+
+  await persistPresetPayload(id, payload, false);
+}
+
+$("btnSavePreset").onclick = () => {
+  const modal = $("saveTypeModal");
+  if (!modal) return;
+  const curKey = $("presetSelect").value;
+  const custom = getCustomPresets();
+  const existingId = (curKey && curKey.startsWith("custom:") && custom[curKey.slice(7)]) ? curKey.slice(7) : null;
+  saveModalExistingId = existingId;
+  setSaveModalStep(existingId ? "choice" : "new");
+  modal.classList.add("open");
 };
+
+if ($("btnSaveModeUpdate")) $("btnSaveModeUpdate").onclick = updateExistingPresetFromModal;
+if ($("btnSaveModeNew")) $("btnSaveModeNew").onclick = () => setSaveModalStep("new");
+if ($("btnSaveBackToChoice")) $("btnSaveBackToChoice").onclick = () => setSaveModalStep("choice");
+if ($("btnSaveAsImg")) $("btnSaveAsImg").onclick = () => saveEditorPresetAs("img");
+if ($("btnSaveAsAnim")) $("btnSaveAsAnim").onclick = () => saveEditorPresetAs("anim");
+if ($("btnSaveTypeCancel")) $("btnSaveTypeCancel").onclick = () => {
+  if ($("saveTypeModal")) $("saveTypeModal").classList.remove("open");
+};
+if ($("saveTypeModal")) $("saveTypeModal").addEventListener("click", e => {
+  if (e.target === $("saveTypeModal")) $("saveTypeModal").classList.remove("open");
+});
 
 $("btnUpdatePreset").onclick = async () => {
   const k = $("presetSelect").value;
@@ -1548,20 +1679,16 @@ $("btnGenTween").onclick = () => {
   toast("4 frame transisi Fade disisipkan");
 };
 
-// Optional Gemini AI prompt generator
+// Optional Gemini AI prompt generator (single static frame only)
 $("btnAiGenerate").onclick = async () => {
   const key = (window.LOCAL_GEMINI_KEY || "").trim();
   const prompt = $("aiPrompt").value.trim();
-  if (!prompt) { toast("Tuliskan deskripsi pola piksel."); return; }
-  const count = Math.max(1, Math.min(12, parseInt($("aiFrameCount").value, 10) || 1));
-  const dur = Math.max(50, Math.min(2000, parseInt($("aiFrameDur").value, 10) || 150));
+  if (!prompt) { toast("Tuliskan deskripsi gambar piksel."); return; }
   $("btnAiGenerate").disabled = true;
   $("btnAiGenerate").textContent = "Memproses…";
   try {
     const sz = state.size;
-    const sys = count > 1
-      ? `Generate a smooth ${count}-frame ${sz}x${sz} LED pixel art animation as pure JSON ONLY with shape {"frames": [{"pixels": [["#RRGGBB",...]]}]}. Exactly ${count} frames, each ${sz} rows x ${sz} cols. Use "#000000" for background. Request: ${prompt}`
-      : `Generate a ${sz}x${sz} LED pixel art grid as pure JSON ONLY with shape {"pixels": [["#RRGGBB",...]]}. Use "#000000" for background. Request: ${prompt}`;
+    const sys = `Generate a single ${sz}x${sz} LED pixel art grid (static image, NOT animation) as pure JSON ONLY with shape {"pixels": [["#RRGGBB",...]]}. Exactly ${sz} rows x ${sz} cols. Use "#000000" for background. Request: ${prompt}`;
     const res = key
       ? await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`, {
           method: "POST",
@@ -1580,20 +1707,14 @@ $("btnAiGenerate").onclick = async () => {
     const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
     const cleaned = rawText.replace(/```json|```/g, "").trim();
     const parsed = JSON.parse(cleaned);
-    pushHistory();
-    if (count > 1 && Array.isArray(parsed.frames) && parsed.frames.length) {
-      state.frames = parsed.frames.slice(0, count).map((f, i) => ({
-        name: `AI ${i + 1}`,
-        duration: dur,
-        pixels: (f.pixels || []).slice(0, sz).map(row => row.slice(0, sz).map(normHex))
-      }));
-      state.current = 0;
+    const grid = Array.isArray(parsed.pixels)
+      ? parsed.pixels
+      : (Array.isArray(parsed.frames) && Array.isArray(parsed.frames[0]?.pixels) ? parsed.frames[0].pixels : null);
+    if (grid && grid.length === sz) {
+      pushHistory();
+      activeFrame().pixels = grid.map(row => row.slice(0, sz).map(normHex));
       renderAll();
-      toast(`Animasi AI (${state.frames.length} frame) berhasil dibuat!`);
-    } else if (parsed.pixels && parsed.pixels.length === sz) {
-      activeFrame().pixels = parsed.pixels.map(row => row.slice(0, sz).map(normHex));
-      renderAll();
-      toast("Frame AI berhasil dibuat!");
+      toast("Gambar AI berhasil dibuat!");
     } else {
       throw new Error("Output AI tidak sesuai ukuran " + sz + "x" + sz);
     }
@@ -2028,10 +2149,11 @@ let homeTab = "anim";
 function getHomeImageItems() {
   const custom = getCustomPresets();
   const items = [];
-  // 1-frame custom presets
+  // 1-frame custom presets or explicitly saved as Gambar / Graffiti
   Object.keys(custom).forEach(id => {
     const p = custom[id];
-    if ((p.frames || []).length === 1) {
+    const isImg = p.kind ? p.kind === "img" : (p.frames || []).length === 1;
+    if (isImg && p.frames && p.frames[0]) {
       items.push({ id, name: p.name || id, width: p.width || 16, frame: p.frames[0], source: "custom:" + id });
     }
   });
@@ -2178,7 +2300,10 @@ function renderHomePresets() {
   }
 
   const custom = getCustomPresets();
-  const keys = Object.keys(custom).filter(id => (custom[id].frames || []).length > 1);
+  const keys = Object.keys(custom).filter(id => {
+    const p = custom[id];
+    return p.kind ? p.kind === "anim" : (p.frames || []).length > 1;
+  });
   if (!keys.length) {
     grid.innerHTML = '<div style="font-size:12px;color:var(--muted)">Belum ada preset animasi tersimpan. Klik "+ Buat Baru" untuk mulai menggambar.</div>';
     return;
@@ -2769,7 +2894,7 @@ if ($("btnHomeDisconnect")) $("btnHomeDisconnect").onclick = () => $("btnWebDisc
 if ($("btnHomeOn")) $("btnHomeOn").onclick = () => $("btnWbPowOn").click();
 if ($("btnHomeOff")) $("btnHomeOff").onclick = () => $("btnWbPowOff").click();
 
-let homePowerIsOn = false;
+let homePowerIsOn = true;
 function syncHomePowerBtn(isOn) {
   homePowerIsOn = !!isOn;
   const btn = $("btnHomePowerToggle");
@@ -2783,7 +2908,7 @@ function syncHomePowerBtn(isOn) {
   if (sub) sub.textContent = homePowerIsOn ? "TAP UNTUK OFF" : "TAP UNTUK ON";
 }
 if ($("btnHomePowerToggle")) {
-  syncHomePowerBtn(false);
+  syncHomePowerBtn(true);
   $("btnHomePowerToggle").onclick = () => {
     const next = !homePowerIsOn;
     syncHomePowerBtn(next);
