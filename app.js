@@ -1453,12 +1453,19 @@ $("btnCopyAsciiModal").onclick = () => {
   navigator.clipboard?.writeText($("asciiOutput").value).then(() => toast("ASCII disalin!"));
 };
 
+function closeOverlaysAndOpenEditor() {
+  if ($("settingsModal")) $("settingsModal").classList.remove("open");
+  if ($("exportModal")) $("exportModal").classList.remove("open");
+  showView("editor");
+}
+
 $("btnExpGif").onclick = () => {
   const scale = parseInt($("exportScale").value, 10);
   const name = ($("exportName").value.trim() || "pixelmatrix-anim") + `-${state.size}x${state.size}-x${scale}.gif`;
   const bytes = encodeGif89a(state.frames, state.size, scale);
   downloadBlob(new Blob([bytes], { type: "image/gif" }), name);
   toast(`GIF diekspor (${bytes.length} byte)`);
+  closeOverlaysAndOpenEditor();
 };
 $("btnExpPng").onclick = async () => {
   const scale = parseInt($("exportScale").value, 10);
@@ -1466,6 +1473,7 @@ $("btnExpPng").onclick = async () => {
   const blob = await frameToPngBlob(activeFrame(), state.size, scale);
   downloadBlob(blob, name);
   toast("PNG berhasil diunduh");
+  closeOverlaysAndOpenEditor();
 };
 $("btnExpJson").onclick = () => {
   const name = ($("exportName").value.trim() || "pixelmatrix-project") + ".json";
@@ -1477,6 +1485,7 @@ $("btnExpJson").onclick = () => {
   };
   downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), name);
   toast("JSON proyek diunduh");
+  closeOverlaysAndOpenEditor();
 };
 $("btnExpSheet").onclick = () => {
   const scale = Math.max(1, parseInt($("exportScale").value, 10));
@@ -1490,51 +1499,66 @@ $("btnExpSheet").onclick = () => {
       cx.fillRect(idx * sz * scale + x * scale, y * scale, scale, scale);
     }
   });
-  c.toBlob(b => downloadBlob(b, ($("exportName").value.trim() || "spritesheet") + ".png"), "image/png");
+  c.toBlob(b => {
+    downloadBlob(b, ($("exportName").value.trim() || "spritesheet") + ".png");
+    closeOverlaysAndOpenEditor();
+  }, "image/png");
   toast("Sprite sheet PNG diunduh");
 };
 
 $("btnImportFile").onclick = () => $("fileImporter").click();
 $("fileImporter").addEventListener("change", async e => {
-  const files = Array.from(e.target.files || []);
-  if (!files.length) return;
-  const jsonFile = files.find(f => f.name.toLowerCase().endsWith(".json"));
-  if (files.length === 1 && jsonFile) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const obj = JSON.parse(reader.result);
-        if (!obj.frames || !Array.isArray(obj.frames)) throw new Error("Format JSON tidak memiliki array 'frames'");
-        if (!obj.name || !String(obj.name).trim()) {
-          obj.name = jsonFile.name.replace(/\.json$/i, "") || "Impor JSON";
-        }
-        loadPresetObject(obj);
-      } catch (err) { toast("Gagal impor JSON: " + err.message); }
-    };
-    reader.readAsText(jsonFile);
-    e.target.value = "";
-    return;
-  }
-
-  const imgFiles = files
-    .filter(f => !f.name.toLowerCase().endsWith(".json"))
+  const files = Array.from(e.target.files || [])
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
-  if (!imgFiles.length) { e.target.value = ""; return; }
+  e.target.value = "";
+  if (!files.length) return;
 
-  const decodeToGrid = file => new Promise((resolve, reject) => {
+  const isJsonFile = f => f.name.toLowerCase().endsWith(".json");
+  const readFileText = file => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Gagal baca " + file.name));
+    reader.readAsText(file);
+  });
+
+  const fitGridToSize = (pixels, targetSz) => {
+    const g = createEmptyGrid(targetSz);
+    if (!Array.isArray(pixels) || !pixels.length) return g;
+    const srcH = pixels.length;
+    const srcW = Array.isArray(pixels[0]) ? pixels[0].length : 0;
+    if (!srcW) return g;
+    if (srcH === targetSz && srcW === targetSz) {
+      for (let y = 0; y < targetSz; y++) {
+        const row = Array.isArray(pixels[y]) ? pixels[y] : [];
+        for (let x = 0; x < targetSz; x++) g[y][x] = normHex(row[x]);
+      }
+      return g;
+    }
+    for (let y = 0; y < targetSz; y++) {
+      const sy = Math.min(srcH - 1, Math.floor((y * srcH) / targetSz));
+      const row = Array.isArray(pixels[sy]) ? pixels[sy] : [];
+      for (let x = 0; x < targetSz; x++) {
+        const sx = Math.min(srcW - 1, Math.floor((x * srcW) / targetSz));
+        g[y][x] = normHex(row[sx]);
+      }
+    }
+    return g;
+  };
+
+  const decodeToGrid = (file, targetSz) => new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
     img.onload = () => {
       const c = document.createElement("canvas");
-      c.width = state.size; c.height = state.size;
+      c.width = targetSz; c.height = targetSz;
       const cx = c.getContext("2d");
       cx.imageSmoothingEnabled = false;
-      cx.fillStyle = "#000000"; cx.fillRect(0, 0, state.size, state.size);
-      cx.drawImage(img, 0, 0, state.size, state.size);
-      const data = cx.getImageData(0, 0, state.size, state.size).data;
-      const g = createEmptyGrid(state.size);
-      for (let y = 0; y < state.size; y++) for (let x = 0; x < state.size; x++) {
-        const i = (y * state.size + x) * 4;
+      cx.fillStyle = "#000000"; cx.fillRect(0, 0, targetSz, targetSz);
+      cx.drawImage(img, 0, 0, targetSz, targetSz);
+      const data = cx.getImageData(0, 0, targetSz, targetSz).data;
+      const g = createEmptyGrid(targetSz);
+      for (let y = 0; y < targetSz; y++) for (let x = 0; x < targetSz; x++) {
+        const i = (y * targetSz + x) * 4;
         g[y][x] = rgbToHex(data[i], data[i+1], data[i+2]);
       }
       URL.revokeObjectURL(url);
@@ -1544,30 +1568,126 @@ $("fileImporter").addEventListener("change", async e => {
     img.src = url;
   });
 
-  try {
-    pushHistory();
-    if (imgFiles.length === 1) {
-      const { pixels } = await decodeToGrid(imgFiles[0]);
+  // Single JSON file -> load as full preset
+  if (files.length === 1 && isJsonFile(files[0])) {
+    const file = files[0];
+    try {
+      const obj = JSON.parse(await readFileText(file));
+      if (!obj.frames || !Array.isArray(obj.frames)) {
+        if (Array.isArray(obj.pixels)) {
+          obj.frames = [{ name: file.name.replace(/\.json$/i, ""), duration: 100, pixels: obj.pixels }];
+        } else {
+          throw new Error("Format JSON tidak memiliki array 'frames'");
+        }
+      }
+      if (!obj.name || !String(obj.name).trim()) {
+        obj.name = file.name.replace(/\.json$/i, "") || "Impor JSON";
+      }
+      loadPresetObject(obj);
+      closeOverlaysAndOpenEditor();
+    } catch (err) {
+      toast("Gagal impor JSON: " + err.message);
+    }
+    return;
+  }
+
+  // Single image file -> replace active frame pixels
+  if (files.length === 1) {
+    try {
+      pushHistory();
+      const { pixels } = await decodeToGrid(files[0], state.size);
       activeFrame().pixels = pixels;
       renderAll();
       toast(`Gambar diimpor ke frame aktif (${state.size}×${state.size})`);
-    } else {
-      const dur = Math.max(50, parseInt($("frameDurInput").value, 10) || 100);
-      const loaded = [];
-      for (const f of imgFiles) loaded.push(await decodeToGrid(f));
-      state.frames = loaded.map((it, idx) => ({
-        name: it.name || `Frame ${idx + 1}`,
-        duration: dur,
-        pixels: it.pixels
-      }));
-      state.current = 0;
-      renderAll();
-      toast(`${loaded.length} frame diimpor berurutan!`);
+      closeOverlaysAndOpenEditor();
+    } catch (err) {
+      toast("Gagal impor: " + err.message);
     }
-  } catch (err) {
-    toast("Gagal impor: " + err.message);
+    return;
   }
-  e.target.value = "";
+
+  // Multiple files (JSON, images, or mixed) -> merge frames in filename order
+  const defaultDur = Math.max(50, parseInt($("frameDurInput")?.value, 10) || 100);
+  const parsedItems = [];
+  let targetSz = state.size;
+  let targetSzSet = false;
+  let firstJsonFps = null;
+  let failedCount = 0;
+
+  for (const file of files) {
+    const baseName = file.name.replace(/\.[^.]+$/, "");
+    if (isJsonFile(file)) {
+      try {
+        const obj = JSON.parse(await readFileText(file));
+        const rawFrames = Array.isArray(obj.frames)
+          ? obj.frames
+          : (Array.isArray(obj.pixels) ? [{ name: obj.name || baseName, duration: defaultDur, pixels: obj.pixels }] : null);
+        if (!rawFrames || !rawFrames.length) throw new Error("Format JSON tidak valid");
+        if (!targetSzSet && obj.width) {
+          targetSz = obj.width;
+          targetSzSet = true;
+        }
+        if (firstJsonFps === null && obj.fps) {
+          firstJsonFps = obj.fps;
+        }
+        rawFrames.forEach((fr, idx) => {
+          if (!Array.isArray(fr.pixels)) return;
+          parsedItems.push({
+            name: fr.name || (rawFrames.length > 1 ? `${baseName} #${idx + 1}` : baseName),
+            duration: Math.max(50, parseInt(fr.duration, 10) || defaultDur),
+            pixels: fr.pixels
+          });
+        });
+      } catch {
+        failedCount++;
+      }
+    } else {
+      parsedItems.push({ file, baseName });
+    }
+  }
+
+  const finalFrames = [];
+  for (const item of parsedItems) {
+    if (item.file) {
+      try {
+        const { name, pixels } = await decodeToGrid(item.file, targetSz);
+        finalFrames.push({
+          name: name || item.baseName || `Frame ${finalFrames.length + 1}`,
+          duration: defaultDur,
+          pixels
+        });
+      } catch {
+        failedCount++;
+      }
+    } else {
+      finalFrames.push({
+        name: item.name || `Frame ${finalFrames.length + 1}`,
+        duration: item.duration,
+        pixels: fitGridToSize(item.pixels, targetSz)
+      });
+    }
+  }
+
+  if (!finalFrames.length) {
+    toast("Gagal impor: tidak ada file valid yang bisa dibaca.");
+    return;
+  }
+
+  stopPlay();
+  pushHistory();
+  state.size = targetSz;
+  if ($("resSelect")) $("resSelect").value = String(state.size);
+  state.frames = finalFrames;
+  state.current = 0;
+  if (firstJsonFps) {
+    $("fpsSlider").value = String(Math.max(1, Math.min(24, firstJsonFps)));
+    $("fpsVal").textContent = `${$("fpsSlider").value} FPS`;
+  }
+  renderAll();
+  const okFiles = files.length - failedCount;
+  const suffix = failedCount > 0 ? ` (${failedCount} gagal)` : "";
+  toast(`${okFiles} file diimpor (${finalFrames.length} frame)${suffix}!`);
+  closeOverlaysAndOpenEditor();
 });
 
 // ===================== OFFLINE GENERATORS & AI =====================
