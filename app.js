@@ -813,7 +813,8 @@ function loadPresetObject(obj) {
     $("fpsVal").textContent = `${$("fpsSlider").value} FPS`;
   }
   renderAll();
-  toast(`Preset dimuat: ${obj.name} (${state.frames.length} frame)`);
+  const displayName = (obj.name && String(obj.name).trim()) || "Tanpa Nama";
+  toast(`Preset dimuat: ${displayName} (${state.frames.length} frame)`);
 }
 
 const CUSTOM_PRESETS_KEY = "pixelmatrix_custom_presets_v1";
@@ -1504,6 +1505,9 @@ $("fileImporter").addEventListener("change", async e => {
       try {
         const obj = JSON.parse(reader.result);
         if (!obj.frames || !Array.isArray(obj.frames)) throw new Error("Format JSON tidak memiliki array 'frames'");
+        if (!obj.name || !String(obj.name).trim()) {
+          obj.name = jsonFile.name.replace(/\.json$/i, "") || "Impor JSON";
+        }
         loadPresetObject(obj);
       } catch (err) { toast("Gagal impor JSON: " + err.message); }
     };
